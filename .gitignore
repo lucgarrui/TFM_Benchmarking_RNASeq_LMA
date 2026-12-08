@@ -1,0 +1,53 @@
+# Datos crudos y referencias masivas
+*.fastq
+*.fastq.gz
+*.bam
+*.sam
+*.fa
+*.fasta
+*.gtf
+*.idx
+*.h5
+refs/
+jaffa_ref/
+fastq_data/
+
+# Resultados pesados
+results/
+multiqc_data/
+multiqc_report*.html
+qc_reports/
+
+# Logs y archivos temporales
+*.log
+*.out
+*.err
+nohup*
+logs/
+
+# Archivos de R
+.RData
+.Rhistory
+.Rproj.user/
+
+# Sistema
+.DS_Store
+Thumbs.db
+.bpipe/
+
+# Archivos que inflaron el historial anterior
+refs/*.idx
+refs/*.gtf
+refs/*.fa
+test_pizzly_THP1/
+test_pizzly_THP1_ensembl/
+test_arriba_THP1/
+test_jaffa_THP1/
+.bpipe/
+
+# Archivos de resultados intermedios
+results/starfusion/
+results/jaffa/
+multiqc_data/
+qc_reports/
+.git_backup/

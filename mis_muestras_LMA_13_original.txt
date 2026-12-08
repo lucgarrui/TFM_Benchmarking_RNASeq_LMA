@@ -1,0 +1,14 @@
+# Panel Tamura 2026 — 11 líneas con fusión driver + 2 controles negativos
+SRR8616091   # THP1     — KMT2A::MLLT3
+SRR8615687   # MV411    — KMT2A::AFF1
+SRR8615695   # MONOMAC1 — KMT2A::MLLT3
+SRR8616218   # EOL1     — FIP1L1::PDGFRA
+SRR8615343   # NB4      — PML::RARA
+SRR8615361   # KASUMI1  — RUNX1::RUNX1T1
+SRR8615628   # HEL9217  — control negativo (sin fusión driver)
+SRR8615585   # ME1      — CBFB::MYH11
+SRR8615512   # OCIAML2  — KMT2A::AFDN
+SRR8616069   # MOLM13   — KMT2A::MLLT3
+SRR8615754   # U937     — PICALM::MLLT10
+SRR8616208   # HNT34    — BCR::ABL1
+SRR8616133   # HL60     — control negativo (sin fusión driver)

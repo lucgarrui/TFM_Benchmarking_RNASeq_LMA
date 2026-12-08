@@ -1,0 +1,8 @@
+name: tarea_QC
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - sra-tools=3.1.1
+  - fastqc=0.12.1
+  - multiqc=1.21

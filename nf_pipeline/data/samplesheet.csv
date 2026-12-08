@@ -1,0 +1,8 @@
+sample,fastq_1,fastq_2
+THP1,/home/shedonttcare/TFM/fastq_data/SRR8616091_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8616091_2.fastq.gz
+MV411,/home/shedonttcare/TFM/fastq_data/SRR8615687_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8615687_2.fastq.gz
+MONOMAC1,/home/shedonttcare/TFM/fastq_data/SRR8615695_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8615695_2.fastq.gz
+EOL1,/home/shedonttcare/TFM/fastq_data/SRR8616218_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8616218_2.fastq.gz
+NB4,/home/shedonttcare/TFM/fastq_data/SRR8615343_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8615343_2.fastq.gz
+KASUMI1,/home/shedonttcare/TFM/fastq_data/SRR8615361_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8615361_2.fastq.gz
+HEL9217,/home/shedonttcare/TFM/fastq_data/SRR8615628_1.fastq.gz,/home/shedonttcare/TFM/fastq_data/SRR8615628_2.fastq.gz

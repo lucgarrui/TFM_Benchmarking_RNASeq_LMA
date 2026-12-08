@@ -1,0 +1,3 @@
+Herramienta	Muestra	Umbral	TP	FP	FN	Sensibilidad	Precision	F1
+Pizzly	THP1	20	1	26	0	1	0.037037037037037035	0.07142857142857142
+Arriba	THP1	20	0	7	1	0	0	NA

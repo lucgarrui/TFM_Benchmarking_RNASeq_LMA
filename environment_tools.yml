@@ -1,0 +1,17 @@
+name: tarea_tools
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Pizzly (ligera)
+  - pizzly=0.37.3
+  - kallisto=0.46.1
+  # Arriba (media)
+  - arriba=2.5.1
+  - star=2.7.11b
+  # STAR-Fusion (media)
+  - star-fusion=1.12.0
+  # JAFFA (pesada)
+  - jaffa=2.2
+  # Genomon (pesada)
+  - genomon=2.6.3

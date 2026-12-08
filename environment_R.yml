@@ -1,0 +1,13 @@
+name: tarea_R
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  - r-base=4.3
+  - r-dplyr
+  - r-readr
+  - r-tidyr
+  - r-ggplot2
+  - r-upsetr
+  - bioconductor-org.hs.eg.db
+  - bioconductor-annotationdbi
