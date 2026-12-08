@@ -142,3 +142,8 @@
 ---
 
 *Documento de notas metodológicas del TFM. Para la memoria oficial, consultar los capítulos correspondientes.*
+
+## JAFFA: Decisión de posponer al clúster (08-dic-2026)
+- **Problema**: La ejecución de JAFFA en local (WSL2) falla sistemáticamente por OOM (Out-Of-Memory) en el paso de BLAST, incluso con la estrategia de fragmentación manual. El proceso mata la terminal y los contenedores.
+- **Decisión**: Se pospone la ejecución de JAFFA para el final del proyecto. Si el tiempo lo permite, se intentará en el clúster de la UOC (61 GB RAM), donde no habrá problemas de memoria.
+- **Prioridad actual**: Finalizar STAR-Fusion y Arriba, que son las herramientas principales del panel.
