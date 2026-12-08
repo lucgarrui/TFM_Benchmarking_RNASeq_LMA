@@ -161,3 +161,9 @@
   - U937: MLLT10::PICALM (soporte 232, genes invertidos) ✅
   - HL60: sin fusión driver (correcto) ✅
 - **Falso negativo**: EOL1 (FIP1L1::PDGFRA) no detectada. Es una fusión por deleción pequeña, difícil para pseudoalineamiento.
+
+## Incidente de espacio en disco y recuperación (08-dic-2026)
+- **Problema**: El disco C de Windows se llenó porque WSL2 no libera espacio automáticamente al borrar archivos dentro de Ubuntu.
+- **Solución**: Se compactó el archivo `ext4.vhdx` con DiskPart, liberando 90 GB.
+- **Estado**: El espacio en disco es suficiente para continuar. Se relanzó el `rsync` de los FASTQ en local (reanudable).
+- **Lección**: Antes de operaciones largas, verificar el espacio en disco y compactar WSL2 si es necesario.
