@@ -1,97 +1,144 @@
-# Bitácora de Trabajo - TFM: Benchmarking de Herramientas de Fusión con RNA-Seq en LMA
-**Estudiante:** Lucía García Ruiz  
-**Fecha de última actualización:** 3 de diciembre de 2026  
-**Proyecto:** Evaluación comparativa de Arriba, STAR-Fusion, Pizzly y JAFFA en Leucemia Mieloide Aguda.
+# Notas Metodológicas - TFM: Benchmarking de Fusión en LMA
+
+**Autora**: Lucía García Ruiz  
+**Tutor**: Guerau Fernández Isern  
+**Última actualización**: 08-dic-2026  
 
 ---
 
-## 1. Resumen Ejecutivo del Estado del Proyecto
-* **Fase Actual:** Ejecución de benchmarking masivo en Clúster HPC y evaluación de métricas.
-* **Entorno de Computación:** Migración de carga pesada al Clúster HPC UOC (`tfmbioinf@213.73.43.146`) manteniendo el entorno de RStudio y análisis final en local.
-* **Hito Clave Reciente:** Procesamiento completo y validación exitosa de la muestra control **THP-1 (`SRR8616091`)** con STAR-Fusion tras resolver la incompatibilidad de CPU con binarios estáticos.
+## 1. Diseño Experimental
 
----
+### 1.1. Panel de muestras (9 líneas de LMA)
+**Decisión**: Se seleccionaron 9 líneas celulares de LMA (8 con fusión *driver* + 1 control negativo) procedentes del *true set* de Tamura et al. (2026).
 
-## 2. Registro de Hitos Técnicos e Infraestructura
+**Justificación**:
+- Se partió de un panel inicial de 13 muestras (11 con fusión + 2 controles negativos).
+- Se eliminaron **MONOMAC1** y **MOLM13** por redundancia: su fusión (*KMT2A::MLLT3*) ya estaba representada por THP1, que es la línea de referencia del panel.
+- Se eliminaron **HNT34** (LMA atípica con *BCR::ABL1*) y **HEL9217** (control negativo duplicado con HL60).
+- El panel final cubre las tres fusiones definitorias de entidad (*PML::RARA*, *RUNX1::RUNX1T1*, *CBFB::MYH11*), múltiples variantes de reordenamientos *KMT2A* (*MLLT3*, *AFF1*, *AFDN*), una fusión de tirosina cinasa (*FIP1L1::PDGFRA*) y una fusión menos frecuente (*PICALM::MLLT10*).
 
-### A. Curado del True Set Driver (R)
-* Estandarización de las 11 fusiones oncogénicas *driver* y controles negativos procedentes de Tamura et al. (2026).
-* Mapeo estricto a la nomenclatura HGNC oficial (`org.Hs.eg.db`) para evitar discrepancias por sinónimos obsoletos (ej. `KMT2A` vs `MLL`).
-* Archivo generado: `data/true_set_LMA_hgnc.tsv`.
-
-### B. Resolución de Incidencias en Clúster HPC
-* **Incidencia 1 (Memoria RAM Local / Galaxy):** Desbordamiento de memoria (OOM) en local (16 GB RAM) e interrupción por HTCondor en UseGalaxy.eu al cargar la librería CTAT.
-* **Incidencia 2 (`Illegal instruction` en Clúster):** Fallo de compilación AVX2 del ejecutable dinámico de STAR en el entorno Conda `starfusion`.
-* **Solución:** Descarga e integración del ejecutable estático oficial de STAR v2.7.11b (`~/fix_star/STAR`), sustituyendo el ejecutable en `/home/tfmbioinf/miniforge3/envs/starfusion/bin/STAR`.
-
-### C. Persistencia y Automatización (`tmux`)
-* Implementación de sesiones persistentes en segundo plano mediante `tmux` (`tmux new -s batch_starfusion`).
-* Creación del script máster en Bash (`run_starfusion_all.sh`) para el lanzamiento en lote desatendido de las 10 muestras del panel.
-
----
-
-## 3. Matriz de Muestras del Panel de LMA
-
-| Muestra SRA | Línea Celular | Fusión Driver Esperada (HGNC) | Estado de Procesamiento |
+**Tabla de muestras**:
+| Muestra | SRR | Fusión *Driver* | Tipo |
 | :--- | :--- | :--- | :--- |
-| `SRR8616091` | THP-1 | *KMT2A::MLLT3* | **Completado (Validado)** |
-| `SRR8615687` | MV4-11 | *KMT2A::AFF1* | En lote / Pendiente |
-| `SRR8615695` | MONOMAC-1 | *KMT2A::MLLT3* | En lote / Pendiente |
-| `SRR8616218` | EOL-1 | *FIP1L1::PDGFRA* | En lote / Pendiente |
-| `SRR8615343` | NB4 | *PML::RARA* | En lote / Pendiente |
-| `SRR8615361` | Kasumi-1 | *RUNX1::RUNX1T1* | En lote / Pendiente |
-| `SRR8615585` | ME-1 | *CBFB::MYH11* | En lote / Pendiente |
-| `SRR8615512` | OCI-AML2 | *KMT2A::AFDN* | En lote / Pendiente |
-| `SRR8615754` | U-937 | *PICALM::MLLT10* | En lote / Pendiente |
-| `SRR8616133` | HL-60 | Control Negativo | En lote / Pendiente |
+| THP1 | SRR8616091 | *KMT2A::MLLT3* | Driver |
+| MV411 | SRR8615687 | *KMT2A::AFF1* | Driver |
+| EOL1 | SRR8616218 | *FIP1L1::PDGFRA* | Driver |
+| NB4 | SRR8615343 | *PML::RARA* | Driver |
+| KASUMI1 | SRR8615361 | *RUNX1::RUNX1T1* | Driver |
+| ME1 | SRR8615585 | *CBFB::MYH11* | Driver |
+| OCIAML2 | SRR8615512 | *KMT2A::AFDN* | Driver |
+| U937 | SRR8615754 | *PICALM::MLLT10* | Driver |
+| HL60 | SRR8616133 | *(Sin fusión)* | Control negativo |
+
+### 1.2. Herramientas evaluadas (panel de 4)
+**Decisión**: Se evaluaron 4 herramientas representantes de los tres paradigmas algorítmicos principales.
+
+| Herramienta | Paradigma | Entorno de ejecución |
+| :--- | :--- | :--- |
+| Arriba | Alineamiento (*mapping-first*) | Galaxy (usegalaxy.eu) |
+| STAR-Fusion | Alineamiento (*mapping-first*) | Clúster HPC UOC |
+| Pizzly | Pseudoalineamiento (*k-meros*) | Local (WSL2 + Ensembl 87/94) |
+| JAFFA | Ensamblaje (*assembly-first*) | Local (Docker + fragmentación BLAST) |
+
+**Justificación**: 
+- **Genomon** fue descartado por falta de contenedor oficial estable y limitaciones de mantenimiento.
+- El panel cubre los tres paradigmas, lo que permite comparar cómo el diseño algorítmico afecta a la detección de fusiones *driver*.
+
+### 1.3. *True Set* de referencia
+**Decisión**: Se utilizó el *true set* de Tamura et al. (2026) en lugar de Fusions4U.
+
+**Justificación**:
+- **Fusions4U** solo contenía 5 líneas de LMA, y 4 de ellas compartían la misma fusión (*KMT2A::MLLT3*). No cubría las fusiones definitorias de entidad.
+- **Tamura 2026** ofrece 13 líneas de LMA con validación ortogonal (RT-PCR, Sanger, FISH) y consenso de ≥4 algoritmos. Incluye las fusiones clínicamente relevantes.
+- Los nombres de genes se normalizaron a **HGNC** con `org.Hs.eg.db` para evitar discrepancias por sinónimos obsoletos.
 
 ---
 
-## 4. Estructura de Directorios Validada
+## 2. Control de Calidad (QC)
 
-/home/shedonttcare/TFM/       (Local - Análisis R, Docs y Presentación) ├── data/                    (true_set_LMA_hgnc.tsv) ├── docs/                    (notes.md, Memoria .docx) └── tests/                   (verify_true_set.R)
-/home/tfmbioinf/             (Clúster HPC - Cómputo Pesado) ├── TFM_scripts/             (fastq_data/, referencias CTAT, scripts .sh) ├── fix_star/                (Ejecutable estático STAR v2.7.11b) └── results/                 (starfusion/, arriba/, pizzly/)
+**Decisión**: No se aplicó trimming a las muestras.
+
+**Justificación**:
+- El contenido de adaptadores es 0% en todas las muestras.
+- La calidad en la región central (20-60 pb) es de Q25, suficiente para el alineamiento y la detección de fusiones.
+- El *Fail* en composición de bases es un artefacto esperado del sesgo de cebado aleatorio (*random hexamer priming*).
+- El trimming de las últimas bases podría reducir la longitud de las lecturas y, por tanto, la capacidad de detectar fusiones que requieren lecturas que crucen el punto de ruptura.
+
+**Documentación completa**: Ver `docs/qc_resumen.md`.
 
 ---
 
-## 5. Próximos Pasos Prioritarios
-1. Finalizar la ejecución en lote de STAR-Fusion, Arriba y Pizzly en el clúster.
-2. Transferir únicamente los archivos reducidos `.tsv` / `.abridged.tsv` desde el clúster a local.
-3. Ejecutar el script `evaluate_global_benchmark.R` en RStudio para generar las curvas de Sensibilidad (TPR), Precisión (PPV) y F1-Score.
-4. Redactar el capítulo de Resultados y Discusión en la memoria oficial de la UOC.
+## 3. Incidencias Técnicas y Soluciones
 
-## Actualización del panel definitivo a 9 muestras (08-dic-2026)
-- **Decisión metodológica**: Debido a las limitaciones de tiempo y recursos computacionales, el panel final se redujo de 13 a **9 líneas celulares de LMA** (8 con fusión *driver* + 1 control negativo).
-- **Justificación**: Se eliminaron `MONOMAC1` (`SRR8615695`) y `MOLM13` (`SRR8616069`) porque su fusión (`KMT2A::MLLT3`) ya estaba representada por `THP1`, que es la línea de referencia del panel. Esta decisión mantiene la diversidad de fusiones definitorias (`PML::RARA`, `RUNX1::RUNX1T1`, `CBFB::MYH11`) y de reordenamientos `KMT2A` (`MLLT3`, `AFF1`, `AFDN`), optimizando los recursos sin comprometer la validez del benchmark (también quedan fuera `HNT34` y `HEL9217`).
-- **Panel definitivo (`mis_muestras_LMA.txt`)**:
-  - `SRR8616091` (THP1 — `KMT2A::MLLT3`)
-  - `SRR8615687` (MV411 — `KMT2A::AFF1`)
-  - `SRR8616218` (EOL1 — `FIP1L1::PDGFRA`)
-  - `SRR8615343` (NB4 — `PML::RARA`)
-  - `SRR8615361` (KASUMI1 — `RUNX1::RUNX1T1`)
-  - `SRR8615585` (ME1 — `CBFB::MYH11`)
-  - `SRR8615512` (OCIAML2 — `KMT2A::AFDN`)
-  - `SRR8615754` (U937 — `PICALM::MLLT10`)
-  - `SRR8616133` (HL60 — Control negativo)
-## Estado actual del TFM (08-dic-2026)
+### 3.1. Limitaciones de memoria en local y Galaxy
+**Problema**: OOM (Out-Of-Memory) al cargar la librería CTAT de STAR-Fusion en local (16 GB RAM) y en Galaxy (límite de HTCondor).
+**Solución**: Migración de la carga pesada al **Clúster HPC de la UOC**.
 
-### 1. Alcance y Panel Definitivo
-- **Herramientas evaluadas (4):** `STAR-Fusion`, `Arriba`, `Pizzly` y `JAFFA` (descartado `Genomon` por falta de contenedor oficial estable y limitaciones de mantenimiento).
-- **Panel actualizado (9 muestras LMA):** Reducido de 13 a 9 líneas celulares para optimizar tiempo y recursos de cómputo sin perder diversidad biológica:
-  - **8 verdaderos positivos:** `THP1` (`SRR8616091`, *KMT2A::MLLT3*), `MV411` (`SRR8615687`, *KMT2A::AFF1*), `EOL1` (`SRR8616218`, *FIP1L1::PDGFRA*), `NB4` (`SRR8615343`, *PML::RARA*), `KASUMI1` (`SRR8615361`, *RUNX1::RUNX1T1*), `ME1` (`SRR8615585`, *CBFB::MYH11*), `OCIAML2` (`SRR8615512`, *KMT2A::AFDN*) y `U937` (`SRR8615754`, *PICALM::MLLT10*).
-  - **1 control negativo:** `HL60` (`SRR8616133`, sin fusión *driver*).
-  - **Muestras excluidas:** `MONOMAC1` (`SRR8615695`) y `MOLM13` (`SRR8616069`) por redundancia de *KMT2A::MLLT3* con `THP1`, además de `HNT34` y `HEL9217`.
+### 3.2. Fallo del binario de STAR en el clúster
+**Problema**: El ejecutable dinámico de STAR en el entorno Conda fallaba con `Illegal instruction` (incompatibilidad AVX2).
+**Solución**: Uso del ejecutable estático oficial de STAR v2.7.11b (`~/fix_star/STAR`), sustituyendo el binario en el entorno Conda.
 
-### 2. Infraestructura y Progreso por Herramienta
-- **Validación en muestra control (`THP1` / `SRR8616091`):** Completada en Arriba (100% sensibilidad, 1.06% precisión), Pizzly (100% sensibilidad, 0.08% precisión) y JAFFA (0% sensibilidad en modo directo; 25 llamadas de baja confianza).
-- **Clúster HPC UOC (credenciales recibidas el 01-dic-2026):**
-  - **STAR-Fusion:** 6/9 muestras definitivas completadas (`THP1`, `MV411`, `EOL1`, `NB4`, `KASUMI1`, `ME1`). Pendientes: `OCIAML2`, `U937` y `HL60`.
-  - **Arriba:** 1/9 completada (`THP1`). Las siguientes muestras crearon carpeta sin generar `fusions.tsv` (pendiente de revisar el log de `tmux` y relanzar sobre las 8 restantes).
-- **Entorno Local (WSL2 / Ubuntu):**
-  - **Pizzly:** Configurado en `tmux` con anotación Ensembl 87/94.
-  - **JAFFA:** La instalación vía Conda falló por bloqueo de Figshare al descargar referencias (`hg38`). Se retoma la ejecución mediante el contenedor oficial Docker (`davidsongroup/jaffa:latest`), ya validado en `THP1`.
+### 3.3. Fallo de JAFFA por OOM en BLAST
+**Problema**: JAFFA divide el FASTA en bloques de 1.000.000 de líneas para BLAST, lo que excede la RAM disponible en WSL2.
+**Solución**: Fragmentación manual del FASTA en bloques de 100.000 líneas y ejecución iterativa de `blastn`.
+**Estado**: Validado en THP1. Pendiente de escalar a las 8 muestras restantes.
 
-### 3. Próximos Hitos (Hacia PEC 4 y PEC 5)
-1. **Completar ejecuciones pendientes:** Desbloquear `Arriba` y finalizar las 3 muestras restantes de `STAR-Fusion` en el clúster; ejecutar `Pizzly` y `JAFFA` (Docker) sobre las 9 muestras definitivas en local.
-2. **Consolidación y análisis en R:** Unificar las salidas en una matriz global (`global_benchmark_summary.tsv`), calcular Sensibilidad, Precisión y F1-Score frente al *True Set* y generar figuras (`UpSet` plots, matrices de confusión y curvas ROC/PR).
-3. **Cierre y entregas:** Redacción final de Resultados, Discusión y Conclusiones en la Memoria (**entrega PEC 4: 07-ene-2027**) y preparación de la presentación (**entrega PEC 5: 13-ene-2027**).
+### 3.4. Persistencia de procesos
+**Problema**: Cierres inesperados de WSL2 y de la terminal durante ejecuciones largas.
+**Solución**: Uso de sesiones `tmux` en el clúster (`starfusion2`, `descargas`) y `nohup` en local.
+
+---
+
+## 4. Estado Actual del Benchmark
+
+### 4.1. Ejecuciones completadas
+| Herramienta | Muestras completadas | Muestras pendientes |
+| :--- | :--- | :--- |
+| **STAR-Fusion** | THP1, MV411, EOL1, NB4, KASUMI1, ME1 | OCIAML2, U937, HL60 |
+| **Arriba** | THP1 | 8 restantes (pendiente de desbloquear en Galaxy) |
+| **Pizzly** | THP1 | 8 restantes (pendiente de bucle en local) |
+| **JAFFA** | THP1 | 8 restantes (pendiente de fragmentación BLAST) |
+
+### 4.2. Validación en muestra control (THP1)
+- **Arriba**: 100% sensibilidad, 1.06% precisión (*KMT2A::MLLT3* detectada).
+- **Pizzly**: 100% sensibilidad, 0.08% precisión (*KMT2A::MLLT3* detectada).
+- **STAR-Fusion**: *KMT2A::MLLT3* detectada con 81 *junction reads* y 33 *spanning fragments*. Anotada como `YES_LDAS`.
+- **JAFFA**: 0% sensibilidad en modo *direct* (25 llamadas de baja confianza). No detectó *KMT2A::MLLT3*.
+
+---
+
+## 5. Próximos Pasos (hacia PEC 4: 07-ene-2027)
+
+1. **Finalizar STAR-Fusion**: Completar las 3 muestras restantes en el clúster (OCIAML2, U937, HL60).
+2. **Desbloquear Arriba**: Revisar error en Galaxy y relanzar sobre las 8 muestras restantes.
+3. **Ejecutar Pizzly**: Lanzar el bucle en local para las 9 muestras.
+4. **Escalar JAFFA**: Retomar la fragmentación de BLAST para las 8 muestras restantes (si el tiempo lo permite).
+5. **Consolidación en R**:
+   - Unificar salidas en `global_benchmark_summary.tsv`.
+   - Calcular Sensibilidad, Precisión y F1-Score.
+   - Generar figuras (UpSet plots, matrices de confusión).
+6. **Redacción de la Memoria**: Capítulos de Resultados y Discusión.
+7. **Preparación de la Presentación**: PEC 5 (13-ene-2027).
+
+---
+
+## 6. Limitaciones del Estudio
+
+*(Sección pendiente de completar tras finalizar las ejecuciones)*
+
+- **Limitación 1**: [Pendiente]
+- **Limitación 2**: [Pendiente]
+- **Limitación 3**: [Pendiente]
+
+---
+
+## 7. Reproducibilidad
+
+- **Entornos**: `environment.yml` (herramientas CLI), `environment_R.yml` (R/Bioconductor).
+- **Scripts**: `scripts/` (descarga, QC, parseo, evaluación).
+- **Repositorio**: [GitHub - lucgarrui/TFM_Benchmarking_RNASeq_LMA](https://github.com/lucgarrui/TFM_Benchmarking_RNASeq_LMA).
+- **Datos de referencia**: `data/tamura_LMA.tsv`, `data/true_set_LMA_hgnc.tsv`.
+
+---
+
+*Documento de notas metodológicas del TFM. Para la memoria oficial, consultar los capítulos correspondientes.*
