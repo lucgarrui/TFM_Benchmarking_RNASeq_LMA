@@ -147,3 +147,17 @@
 - **Problema**: La ejecución de JAFFA en local (WSL2) falla sistemáticamente por OOM (Out-Of-Memory) en el paso de BLAST, incluso con la estrategia de fragmentación manual. El proceso mata la terminal y los contenedores.
 - **Decisión**: Se pospone la ejecución de JAFFA para el final del proyecto. Si el tiempo lo permite, se intentará en el clúster de la UOC (61 GB RAM), donde no habrá problemas de memoria.
 - **Prioridad actual**: Finalizar STAR-Fusion y Arriba, que son las herramientas principales del panel.
+
+## Resultados de Pizzly (08-dic-2026)
+- **Muestras completadas**: 9/9.
+- **Fusiones totales**: 25.187 (mucho ruido, como se esperaba).
+- **Fusiones driver detectadas**:
+  - THP1: KMT2A::MLLT3 (soporte 49) ✅
+  - MV411: KMT2A::AFF1 (soporte 20) ✅
+  - NB4: PML::RARA (soporte 176) ✅
+  - KASUMI1: RUNX1::RUNX1T1 (soporte 369) ✅
+  - ME1: CBFB::MYH11 (soporte 91) ✅
+  - OCIAML2: KMT2A::AFDN (soporte 114) ✅
+  - U937: MLLT10::PICALM (soporte 232, genes invertidos) ✅
+  - HL60: sin fusión driver (correcto) ✅
+- **Falso negativo**: EOL1 (FIP1L1::PDGFRA) no detectada. Es una fusión por deleción pequeña, difícil para pseudoalineamiento.
