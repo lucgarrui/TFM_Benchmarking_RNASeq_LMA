@@ -167,3 +167,18 @@
 - **Solución**: Se compactó el archivo `ext4.vhdx` con DiskPart, liberando 90 GB.
 - **Estado**: El espacio en disco es suficiente para continuar. Se relanzó el `rsync` de los FASTQ en local (reanudable).
 - **Lección**: Antes de operaciones largas, verificar el espacio en disco y compactar WSL2 si es necesario.
+
+## STAR-Fusion: Resultados finales (09-dic-2026)
+- **9/9 muestras completadas**.
+- **Fusiones driver detectadas**:
+  - THP1: KMT2A::MLLT3 ✅
+  - MV411: KMT2A::AFF1 ✅
+  - EOL1: FIP1L1::PDGFRA ✅
+  - NB4: PML::RARA ✅
+  - KASUMI1: RUNX1::RUNX1T1 ✅
+  - ME1: CBFB::MYH11 ✅
+  - OCIAML2: KMT2A::AFDN ✅
+  - U937: MLLT10::PICALM ✅ (genes invertidos)
+  - HL60: Sin fusión driver (correcto) ✅
+- **Sensibilidad**: 8/8 fusiones driver detectadas (100%).
+- **Especificidad**: HL60 sin fusiones driver (correcto).
