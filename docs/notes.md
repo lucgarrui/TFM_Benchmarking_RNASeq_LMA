@@ -182,3 +182,20 @@
   - HL60: Sin fusión driver (correcto) ✅
 - **Sensibilidad**: 8/8 fusiones driver detectadas (100%).
 - **Especificidad**: HL60 sin fusiones driver (correcto).
+
+## STAR-Fusion: Resultados finales consolidados (09-dic-2026)
+- **Muestras completadas**: 9/9.
+- **Fusiones totales**: 133.
+- **Sensibilidad**: 8/8 fusiones driver detectadas (100%).
+- **Especificidad**: HL60 sin fusiones driver (correcto).
+- **Resumen por muestra**:
+  - NB4: 33 fusiones, PML::RARA ✅
+  - KASUMI1: 3 fusiones, RUNX1::RUNX1T1 ✅
+  - OCIAML2: 22 fusiones, KMT2A::AFDN ✅
+  - ME1: 10 fusiones, CBFB::MYH11 ✅
+  - MV411: 5 fusiones, KMT2A::AFF1 ✅
+  - U937: 35 fusiones, PICALM::MLLT10 ✅
+  - THP1: 14 fusiones, KMT2A::MLLT3 ✅
+  - HL60: 2 fusiones, control negativo ✅
+  - EOL1: 9 fusiones, FIP1L1::PDGFRA ✅
+- **Hallazgo clave**: STAR-Fusion detecta FIP1L1::PDGFRA en EOL1 (que Pizzly no detectó), lo que demuestra su mayor sensibilidad para deleciones intracromosómicas pequeñas.
