@@ -1,0 +1,3 @@
+sample	tool	fusion_name	gene1	gene2	spanning_pairs	spanning_reads	confidence	support_total
+SRR8616133	STAR-Fusion	CYFIP2--PLCG2	CYFIP2	PLCG2	5	21	["Klijn_CellLines","DepMap2023","CCLE_StarF2019","INTERCHROMOSOMAL[chr5--chr16]"]	26
+SRR8616133	STAR-Fusion	RPL17--RPL17P12	RPL17	RPL17P12	0	10	["TCGA_StarF2019","CCLE_StarF2019","INTERCHROMOSOMAL[chr18--chr2]"]	10

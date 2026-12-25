@@ -1,0 +1,4 @@
+sample	tool	fusion_name	gene1	gene2	spanning_pairs	spanning_reads	confidence	support_total
+SRR8615361	STAR-Fusion	RUNX1--RUNX1T1	RUNX1	RUNX1T1	77	201	["Mitelman","ChimerKB","DepMap2023","ChimerSeq","TCGA_StarF2019","CCLE_StarF2019","YOSHIHARA_TCGA","Klijn_CellLines","chimerdb_pubmed","chimerdb_omim","DEEPEST2019","GUO2018CR_TCGA","TumorFusionsNAR2018","INTERCHROMOSOMAL[chr21--chr8]"]	278
+SRR8615361	STAR-Fusion	ENSG00000251555--RPL7AP28	ENSG00000251555	RPL7AP28	2	41	[]	43
+SRR8615361	STAR-Fusion	CHP1--ENTREP2	CHP1	ENTREP2	9	11	[]	20
