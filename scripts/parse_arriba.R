@@ -1,28 +1,53 @@
-library(dplyr)
-library(readr)
+# parse_arriba.R
+# Convierte fusions.tsv de Arriba (una muestra) al TSV común del benchmark.
+# Uso: Rscript scripts/parse_arriba.R <fusions.tsv> <salida.tsv> <SRR>
+#
+# Arriba puede notificar varios genes por extremo ("GEN1,GEN2") y la distancia al gen
+# entre paréntesis para breakpoints intergénicos ("GEN(12345)"). Se quita la distancia
+# y se expande a una fila por combinación de genes (un mismo evento no cuenta dos veces:
+# se conserva una fila por par de genes con el mayor soporte).
+suppressPackageStartupMessages({
+  library(dplyr); library(readr); library(tidyr); library(stringr); library(purrr); library(tibble)
+})
 
-arriba_file <- "test_arriba_THP1/fusions.tsv"
-if (!file.exists(arriba_file)) stop("❌ No se encontró test_arriba_THP1/fusions.tsv")
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 3) stop("Uso: Rscript parse_arriba.R <fusions.tsv> <salida.tsv> <SRR>")
+input_tsv <- args[1]; output_tsv <- args[2]; sample_id <- args[3]
+if (!file.exists(input_tsv)) stop("No se encontró: ", input_tsv)
 
-message("📄 Cargando Arriba: ", arriba_file)
-arriba_raw <- read_tsv(
-  arriba_file, comment = "#", show_col_types = FALSE,
-  col_names = c("gene1", "gene2", "strand1", "strand2", "breakpoint1", "breakpoint2", 
-                "site1", "site2", "type", "direction1", "direction2", "split_reads1", 
-                "split_reads2", "discordant_mates", "coverage1", "coverage2", 
-                "confidence", "reading_frame", "tags", "retained_protein_domains")
-)
+message("Cargando Arriba: ", input_tsv)
+raw <- read_tsv(input_tsv, show_col_types = FALSE, comment = "")   # la cabecera empieza por '#'
+names(raw) <- str_remove(names(raw), "^#")
+message("Fusiones en el fichero: ", nrow(raw))
 
-arriba_parsed <- arriba_raw %>%
-  mutate(
-    sample = "SRR8616091",
-    tool = "Arriba",
-    fusion_name = paste0(gene1, "::", gene2),
-    spanning_pairs = suppressWarnings(as.numeric(discordant_mates)),
-    spanning_reads = suppressWarnings(as.numeric(split_reads1)) + suppressWarnings(as.numeric(split_reads2))
-  ) %>%
-  select(sample, tool, fusion_name, gene1, gene2, spanning_pairs, spanning_reads, confidence)
+cols_out <- c("sample", "tool", "fusion_name", "gene1", "gene2",
+              "spanning_pairs", "spanning_reads", "confidence", "support_total")
 
-dir.create("results", showWarnings = FALSE)
-write_tsv(arriba_parsed, "results/arriba_parsed.tsv")
-message("✅ Arriba parseado con éxito en: results/arriba_parsed.tsv")
+limpiar <- function(x) {            # "A(123),B" -> c("A", "B")
+  g <- str_split(str_remove_all(x, "\\([0-9]+\\)"), ",")[[1]]
+  unique(g[g != ""])
+}
+
+if (nrow(raw) == 0) {
+  parsed <- as_tibble(setNames(replicate(length(cols_out), logical(0), simplify = FALSE), cols_out))
+} else {
+  parsed <- raw %>%
+    mutate(split_reads = split_reads1 + split_reads2,
+           pares = discordant_mates,
+           soporte = split_reads1 + split_reads2 + discordant_mates,
+           g1 = map(gene1, limpiar), g2 = map(gene2, limpiar)) %>%
+    select(g1, g2, split_reads, pares, soporte, confidence) %>%
+    mutate(combos = map2(g1, g2, ~ expand_grid(gene1 = .x, gene2 = .y))) %>%
+    select(-g1, -g2) %>% unnest(combos) %>%
+    transmute(sample = sample_id, tool = "Arriba",
+              fusion_name = paste0(gene1, "::", gene2), gene1, gene2,
+              spanning_pairs = pares, spanning_reads = split_reads,
+              confidence, support_total = soporte) %>%
+    group_by(sample, tool, fusion_name, gene1, gene2) %>%
+    slice_max(support_total, n = 1, with_ties = FALSE) %>% ungroup() %>%
+    arrange(desc(support_total))
+}
+
+dir.create(dirname(output_tsv), showWarnings = FALSE, recursive = TRUE)
+write_tsv(parsed, output_tsv)
+message("Arriba parseado: ", output_tsv, " (", nrow(parsed), " fusiones)")

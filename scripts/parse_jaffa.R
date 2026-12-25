@@ -1,28 +1,45 @@
-library(dplyr)
-library(readr)
+# parse_jaffa.R
+# Convierte jaffa_results.csv (una muestra) al TSV común del benchmark.
+# Uso: Rscript scripts/parse_jaffa.R <jaffa_results.csv> <salida.tsv> <SRR>
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(readr)
+})
 
-jaffa_file <- "results/jaffa/jaffa_results.csv"
-if (!file.exists(jaffa_file)) stop("❌ No se encontró jaffa_results.csv")
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 3) stop("Uso: Rscript parse_jaffa.R <jaffa_results.csv> <salida.tsv> <SRR>")
+input_csv <- args[1]; output_tsv <- args[2]; sample_id <- args[3]
+if (!file.exists(input_csv)) stop("No se encontró: ", input_csv)
 
-message("📄 Cargando JAFFA: ", jaffa_file)
-jaffa_raw <- read_csv(jaffa_file, show_col_types = FALSE)
+message("Cargando JAFFA: ", input_csv)
+raw <- read_csv(input_csv, show_col_types = FALSE)
+message("Fusiones en el CSV: ", nrow(raw))
 
-jaffa_parsed <- jaffa_raw %>%
-  mutate(
-    sample = "SRR8616091",
-    tool = "JAFFA",
-    fusion_name = `fusion genes`,
-    gene1 = sub("::.*$", "", `fusion genes`),
-    gene2 = sub("^.*::", "", `fusion genes`),
-    chrom1 = chrom1,
-    chrom2 = chrom2,
-    spanning_pairs = as.numeric(`spanning pairs`),
-    spanning_reads = as.numeric(`spanning reads`),
-    confidence = classification
-  ) %>%
-  select(sample, tool, fusion_name, gene1, gene2, chrom1, chrom2, spanning_pairs, spanning_reads, confidence)
+cols_out <- c("sample", "tool", "fusion_name", "gene1", "gene2",
+              "spanning_pairs", "spanning_reads", "confidence", "support_total")
 
-dir.create("results", showWarnings = FALSE)
-write_tsv(jaffa_parsed, "results/jaffa_parsed.tsv")
-message("✅ JAFFA parseado con éxito en: results/jaffa_parsed.tsv")
-print(head(jaffa_parsed))
+if (nrow(raw) == 0) {
+  parsed <- as_tibble(setNames(replicate(length(cols_out), logical(0), simplify = FALSE), cols_out))
+} else {
+  # Una fila por contig: se conserva la de mayor soporte para cada par de genes
+  parsed <- raw %>%
+    transmute(
+      sample = sample_id,
+      tool = "JAFFA",
+      fusion_name = `fusion genes`,
+      gene1 = sub("::.*$", "", `fusion genes`),
+      gene2 = sub("^.*::", "", `fusion genes`),
+      spanning_pairs = as.numeric(`spanning pairs`),
+      spanning_reads = as.numeric(`spanning reads`),
+      confidence = classification,
+      support_total = spanning_pairs + spanning_reads
+    ) %>%
+    group_by(sample, tool, fusion_name, gene1, gene2) %>%
+    slice_max(support_total, n = 1, with_ties = FALSE) %>%
+    ungroup() %>%
+    arrange(desc(support_total))
+}
+
+dir.create(dirname(output_tsv), showWarnings = FALSE, recursive = TRUE)
+write_tsv(parsed, output_tsv)
+message("JAFFA parseado: ", output_tsv, " (", nrow(parsed), " fusiones)")
