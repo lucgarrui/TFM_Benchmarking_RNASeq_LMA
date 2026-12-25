@@ -1,0 +1,36 @@
+# Registro de la ejecución de JAFFA (clúster UOC)
+
+JAFFA 2.5, modo *direct*, entorno `env_jaffa`, `blast_batch_size=100000`, BLAST+ 2.17.0 (entorno `starfusion`), parche de E/S `parche_jaffa_disco.sh`. 4 CPU, ≈ 61 GB de RAM. Scripts en `scripts/cluster_as_run/`.
+
+## Versiones del *wrapper* de `blastn`
+| Versión | Fichero | Instalada | Diferencias |
+| :--- | :--- | :--- | :--- |
+| v1 | `blastn_wrapper_v1.sh` | hasta 24-dic-2026 16:06 | 4 hilos y `ulimit -v 20 GB` |
+| v2.1 | `blastn_wrapper_v2.1.sh` | 24-dic-2026 16:06 | Sin `ulimit`; limpia la consulta (registros vacíos o solo N); reintenta el bloque partido en 4 **solo** si blastn muere por una señal; topes de lecturas omitidas y de llamadas (si se superan, JAFFA falla en vez de perder lecturas). No cambia ningún criterio de alineamiento. |
+
+## Cronología por muestra (hora del servidor, UTC)
+| Muestra | SRR | Intento | Resultado | Wrapper en BLAST | Observaciones |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| THP1 | SRR8616091 | fin 21-dic 21:01 | OK, *KMT2A::MLLT3* alta confianza | v1 | 11 h 48 min 27 s; 269 % CPU; 17,7 GB RAM máx. (`jaffa.time.txt`) |
+| MV4-11 | SRR8615687 | 22-dic 07:40 → 15:18 (lote v2) | FALLO | v1 | `blastn` Segmentation fault (exit 139) en `align_reads_to_annotation`, tras ≈ 7 h 38 min |
+| EOL-1 | SRR8616218 | 22-dic 15:18 → (lote v2 interrumpido) | FALLO | — | OOM de `dedupe.sh` (Java `-Xmx8g`); se subió `_JAVA_OPTIONS` a `-Xms1g -Xmx20g` (`run_jaffa.sh` v3) y se relanzó el lote |
+| MV4-11 | SRR8615687 | 23-dic 17:49 → 24-dic 01:21 (lote v3) | FALLO | v1 | Mismo segfault 139 de `blastn`, tras ≈ 7 h 32 min |
+| EOL-1 | SRR8616218 | 24-dic 01:21 → 11:50 (lote v3) | FALLO | v1 | Segfault 139 de `blastn` tras ≈ 10 h 29 min |
+| NB4 | SRR8615343 | 24-dic 11:50 → 25-dic 02:25 | OK | v2.1 (BLAST después de las 16:06) | ≈ 14 h 35 min según el log del lote |
+| Kasumi-1 | SRR8615361 | desde 25-dic 02:25 | en curso | v2.1 | |
+| ME-1, OCI-AML2, U-937, HL-60 | | pendientes | | v2.1 | |
+| MV4-11, EOL-1 | | a repetir al final del lote con v2.1 | | v2.1 | |
+
+Lotes: `docs/logs_jaffa/lote_jaffa_v2.txt` (desde 22-dic 07:40) y `lote_jaffa_v3.txt` (relanzado el 23-dic 17:49 con `_JAVA_OPTIONS` de 20 GB).
+
+Hipótesis sobre los segfaults de la v1 (sin confirmar): el límite de memoria virtual `ulimit -v 20 GB` del wrapper v1 impide a `blastn` reservar memoria (THP1 sí terminó con él; las muestras con FASTQ más grandes —MV4-11 11 GB, EOL-1 17 GB— fallaron). La v2.1 quita el límite y reintenta por trozos ante una señal. El `dmesg` no está accesible sin `sudo`.
+
+Observación: al revisar el 24-dic había un proceso `dedupe.sh`/`jgi.Dedupe` huérfano de EOL-1 (PID 194725/194741, > 1 día) del lote v2 interrumpido; no consumía CPU pero retenía ≈ 9 GB de RAM.
+
+## Registro del *wrapper* v2.1 hasta el 25-dic
+`~/TFM_scripts/logs/blastn_wrapper.log`: 878 líneas; **0 lecturas omitidas, 0 reintentos por señal, 0 errores**, directorio `blast_fallos/` vacío. Es decir, en NB4 la v2.1 solo limpió registros vacíos de la consulta y no alteró los tiempos por reintentos.
+
+## Consecuencias para la comparación
+- Los tiempos de THP1 (v1) y del resto (v2.1) no son estrictamente homogéneos; los reintentos no han intervenido por ahora. Opción: repetir THP1 con v2.1 al final del lote.
+- Los intentos fallidos no entran en la tabla de recursos: solo cuentan las ejecuciones completas (`.done`).
+- El mensaje "Sequence contains no data" aparece en los logs de THP1 (83) y EOL1 (8), no en el resto con v2.1 (la v2.1 limpia esos registros antes de llamar a blastn, que ya los ignoraba).

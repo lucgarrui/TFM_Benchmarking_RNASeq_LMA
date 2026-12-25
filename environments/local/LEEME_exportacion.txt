@@ -1,0 +1,3 @@
+fecha: 2026-12-25
+host: Equipoinfantil
+conda 26.7.2

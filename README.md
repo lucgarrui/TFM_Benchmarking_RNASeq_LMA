@@ -1,53 +1,39 @@
-# 🧬 Benchmarking de Herramientas de Detección de Fusiones Génicas en RNA-Seq de Leucemia Mieloide Aguda (LMA)
+# Benchmarking de herramientas de detección de fusiones génicas en RNA-Seq de LMA
 
-**Autora:** Lucía García Ruiz  
-**Institución:** Universitat Oberta de Catalunya (UOC)  
-**Programa:** Máster Universitario en Análisis de Datos Ómicos  
+**Autora:** Lucía García Ruiz · **Institución:** Universitat Oberta de Catalunya (UOC) · **Máster en Análisis de Datos Ómicos**
 
----
+Trabajo de Fin de Máster: benchmarking comparativo y reproducible de cuatro herramientas de detección de fusiones génicas en RNA-Seq pareado de 9 líneas celulares de leucemia mieloide aguda (CCLE/SRA), evaluadas frente al *true set* de Tamura et al., *Precis. Oncol.*, 2026. Métricas: sensibilidad, precisión, F1 y consumo de CPU/RAM/disco.
 
-## 📌 Descripción del Proyecto
+## Herramientas
 
-Este repositorio contiene el pipeline bioinformático, los scripts de análisis y el entorno de evaluación reproducible desarrollados para el Trabajo de Final de Máster (TFM). El objetivo principal es evaluar y comparar la eficacia diagnóstica de **cuatro herramientas bioinformáticas de detección de fusiones génicas** representantes de los tres paradigmas algorítmicos dominantes en datos de RNA-Seq de Leucemia Mieloide Aguda (LMA):
+| Herramienta | Paradigma | Dónde se ejecutó |
+| :--- | :--- | :--- |
+| STAR-Fusion 1.7.0 | Alineamiento (*mapping-first*), librería CTAT GENCODE v44 | Clúster HPC UOC |
+| Arriba 2.5.1 | Alineamiento (*mapping-first*, STAR) | Clúster HPC UOC |
+| Pizzly 0.37.3 (kallisto 0.46.1) | Pseudoalineamiento por k-meros | Local (WSL2) |
+| JAFFA 2.5 (modo *direct*) | Alineamiento transcriptómico, sin ensamblaje | Clúster HPC UOC |
 
-1. **STAR-Fusion** (*Mapping-first* genómico con filtros CTAT).
-2. **Arriba** (*Mapping-first* genómico basado en STAR).
-3. **Pizzly** (Pseudoalineamiento por \\(k\\)-meros mediante Kallisto).
-4. **JAFFA** (*Mapping-first* transcriptómico / Ensamblado *de novo*).
+## Cómo reproducir
+Ver **[`docs/REPRODUCIBILIDAD.md`](docs/REPRODUCIBILIDAD.md)** (reproducción rápida desde las tablas guardadas y reproducción completa desde SRA).
 
-La evaluación se fundamenta en la capacidad de cada algoritmo para detectar la fusión *driver* oncogénica real frente al universo de llamadas secundarias (*passenger fusions* y artefactos), validándose sobre la muestra control **THP-1** (`SRR8616091`, portadora de \\(KMT2A::MLLT3\\)) y un panel representativo de muestras de LMA (Tamura et al., 2026; WHO 2022 / ELN 2022).
-
----
-
-## 🏗️ Arquitectura de Ejecución Híbrida
-
-* **Entorno Local (WSL2 / Ubuntu 22.04 LTS):** Control de calidad (*FastQC/MultiQC*), pseudoalineamiento (*Pizzly*), alineamiento transcriptómico (*JAFFA*) y parseo/estandarización en R a nomenclatura HGNC.
-* **Clúster HPC UOC:** Alineamiento genómico pesado y filtrado complejo (*STAR-Fusion* con librería CTAT v44 de ~30 GB y *Arriba*), gestionados mediante tareas en segundo plano (`tmux`).
-
----
-
-## 📂 Estructura del Repositorio
-
+## Estructura
 ```text
-TFM_Benchmarking_RNASeq_LMA/
-├── README.md                      <-- Documentación principal y guía de reproducibilidad
-├── .gitignore                     <-- Protección contra subida de datos masivos
-├── environment_tools.yml          <-- Especificación de entornos Conda/Mamba
-│
-├── evaluate_THP1_local.R          <-- Script de evaluación estricta e independiente de THP-1
-├── evaluate_benchmark.R           <-- Pipeline global de evaluación y métricas (TPR, PPV, F1)
-├── qc_control.R                   <-- Control de calidad automatizado de lectura
-│
-├── parse_arriba.R                 <-- Parser y conversor a símbolos oficiales HGNC (Arriba)
-├── parse_pizzly.R                 <-- Parser y conversor a símbolos oficiales HGNC (Pizzly)
-├── parse_jaffa.R                  <-- Parser y conversor a símbolos oficiales HGNC (JAFFA)
-│
-├── docs/                          <-- Informes de seguimiento y notas del estado del proyecto
-│   ├── ESTADO_PROYECTO.md
-│   └── notes.md
-│
-└── results/                       <-- Tablas de resumen y resultados parseados (.tsv)
-    ├── benchmark_summary_THP1.tsv
-    ├── arriba_parsed.tsv
-    ├── pizzly_parsed.tsv
-    └── jaffa_parsed.tsv
+├── README.md
+├── mis_muestras_LMA.txt            Panel: SRR y nombre de las 9 líneas
+├── environment*.yml                Resumen de versiones; entornos completos en environments/
+├── environments/{cluster,local}/   Exportaciones conda de cada entorno
+├── data/                           True set (Tamura 2026) y Fusions4U
+├── scripts/
+│   ├── run_downloads.sh, script_download_one.sh, run_QC.sh   Descarga y QC
+│   ├── run_true_set.R, qc_control.R                           True set y QC
+│   ├── parse_{pizzly,starfusion,arriba,jaffa}.R               Parseo a formato común (HGNC)
+│   ├── evaluate_benchmark.R, evaluate_THP1_local.R            Métricas
+│   ├── memoria/                    Tablas (TSV) y figuras de la memoria a partir de las tablas crudas
+│   ├── cluster_as_run/             Scripts tal y como se ejecutaron en el clúster (Arriba, JAFFA, STAR-Fusion)
+│   ├── medicion/                   Ejecución con medición de CPU/RAM/disco y resumen de recursos
+│   └── exportar_entornos.sh
+├── parse_all_pizzly.sh, parse_all_starfusion.sh
+├── results/                        Tablas de fusiones (crudas y parseadas) y recursos; lo pesado se ignora
+├── tests/verify_true_set.R
+└── docs/                           notes.md (decisiones), REPRODUCIBILIDAD.md, ESTADO_PROYECTO.md, qc_resumen.md
+```

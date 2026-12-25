@@ -12,43 +12,46 @@ refs/
 jaffa_ref/
 fastq_data/
 
-# Resultados pesados
-results/
-multiqc_data/
-multiqc_report*.html
-qc_reports/
-
 # Logs y archivos temporales
 *.log
 *.out
 *.err
 nohup*
 logs/
+logs_medicion/
+.bpipe/
+.git_backup/
 
-# Archivos de R
+# Control de calidad pesado
+multiqc_data/
+multiqc_report*.html
+qc_reports/
+
+# Archivos de R / sistema
 .RData
 .Rhistory
 .Rproj.user/
-
-# Sistema
 .DS_Store
 Thumbs.db
-.bpipe/
 
-# Archivos que inflaron el historial anterior
-refs/*.idx
-refs/*.gtf
-refs/*.fa
+# Pruebas locales antiguas
 test_pizzly_THP1/
 test_pizzly_THP1_ensembl/
 test_arriba_THP1/
 test_jaffa_THP1/
-.bpipe/
-
-# Archivos de resultados intermedios
-results/starfusion/
-results/jaffa/
-multiqc_data/
-qc_reports/
-.git_backup/
 TFM_Benchmarking_RNASeq_LMA/
+
+# --- Resultados: se ignoran los pesados, se VERSIONAN los ligeros ---
+# (tablas de fusiones, parseados, consolidados y mediciones de recursos)
+results/*
+!results/tablas_crudas/
+!results/*_parsed/
+!results/*.tsv
+!results/memoria/
+!results/recursos/
+# dentro de tablas_crudas solo tablas y tiempos, nunca BAM/JSON enormes
+results/tablas_crudas/**/*.bam
+results/tablas_crudas/**/*.json
+# nunca versionar ficheros grandes de Arriba/STAR
+results/tablas_crudas/**/*discarded*
+results/tablas_crudas/**/*.tsv.gz
