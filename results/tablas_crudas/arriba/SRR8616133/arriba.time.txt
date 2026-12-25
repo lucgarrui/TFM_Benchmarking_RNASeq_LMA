@@ -1,0 +1,23 @@
+	Command being timed: "/home/tfmbioinf/miniforge3/envs/env_arriba/bin/arriba -x /dev/stdin -a /home/tfmbioinf/TFM_scripts/refs/ctat_genome_lib_build_dir/ref_genome.fa -g /home/tfmbioinf/TFM_scripts/refs/ctat_genome_lib_build_dir/ref_annot.gtf -b /home/tfmbioinf/miniforge3/envs/env_arriba/var/lib/arriba/blacklist_hg38_GRCh38_v2.5.1.tsv.gz -k /home/tfmbioinf/miniforge3/envs/env_arriba/var/lib/arriba/known_fusions_hg38_GRCh38_v2.5.1.tsv.gz -t /home/tfmbioinf/miniforge3/envs/env_arriba/var/lib/arriba/known_fusions_hg38_GRCh38_v2.5.1.tsv.gz -p /home/tfmbioinf/miniforge3/envs/env_arriba/var/lib/arriba/protein_domains_hg38_GRCh38_v2.5.1.gff3 -o /home/tfmbioinf/TFM_scripts/results/SRR8616133_arriba/fusions.tsv -O /home/tfmbioinf/TFM_scripts/results/SRR8616133_arriba/fusions.discarded.tsv"
+	User time (seconds): 548.04
+	System time (seconds): 44.59
+	Percent of CPU this job got: 9%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:48:25
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9055348
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 3497286
+	Voluntary context switches: 401165
+	Involuntary context switches: 727073
+	Swaps: 0
+	File system inputs: 8017584
+	File system outputs: 1269296
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
