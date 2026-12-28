@@ -1,0 +1,23 @@
+	Command being timed: "jaffa-direct /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_1.fastq.gz /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_2.fastq.gz"
+	User time (seconds): 98094.82
+	System time (seconds): 16477.11
+	Percent of CPU this job got: 269%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:48:27
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 18529572
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 46838
+	Minor (reclaiming a frame) page faults: 898664478
+	Voluntary context switches: 66148907
+	Involuntary context switches: 4804924261
+	Swaps: 0
+	File system inputs: 36767840
+	File system outputs: 101920896
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
