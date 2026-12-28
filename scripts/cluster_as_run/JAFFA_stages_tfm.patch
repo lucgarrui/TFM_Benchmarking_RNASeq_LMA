@@ -1,0 +1,81 @@
+--- /home/tfmbioinf/miniforge3/envs/env_jaffa/share/jaffa-2.5-1/JAFFA_stages.groovy.original	2026-12-16 10:57:57.584000000 +0000
++++ /home/tfmbioinf/miniforge3/envs/env_jaffa/share/jaffa-2.5-1/JAFFA_stages.groovy	2026-12-21 09:12:31.680000000 +0000
+@@ -76,7 +76,7 @@
+ //96% similar when we blat to the human transcriptome
+ blast_options="-perc_identity 96"
+ // number of lines from fasta to process at a time for blastn (#reads*2). This reduces the memory required.
+-blast_batch_size=1000000
++blast_batch_size=100000
+ //pattern used to fetch transcript ID within reference transcritome FA
+ anno_prefix="\'V[[:alnum:]]+_(.+?)__range=\'" 
+ 
+@@ -148,6 +148,7 @@
+ 
+ //Read trimming, ID fixing and filtering out reads 
+ //that map to chrM, introns and intergenetic regions
++// PARCHE_DISCO_TFM: intermedios de prepare_reads comprimidos (TFM)
+ prepare_reads = {
+     doc "Prepare reads"
+     output.dir=jaffa_output+"/"+branch.toString()
+@@ -181,43 +182,44 @@
+                 // need to check here for whether the files are zipped - FIX
+                 //trim & fix the file names so Trinity handles the paired-ends reads correctly
+             exec """
+-                $trimmomatic PE -threads $threads -phred$scores $input1 $input2
+-                    ${output.dir}/tempp1.fq /dev/null
+-                    ${output.dir}/tempp2.fq /dev/null
++                $trimmomatic PE -threads 4 -phred$scores $input1 $input2
++                    ${output.dir}/tempp1.fq.gz /dev/null
++                    ${output.dir}/tempp2.fq.gz /dev/null
+                     LEADING:$minQScore TRAILING:$minQScore MINLEN:$minlen;
+                 function fix_ids {
+-                    cat \$1 |
++                    zcat \$1 |
+                     awk -v app=\$2
+                         'BEGIN{ i=0 }{
+                         if(i==0) print \$1 \"/\" app ;
+                         else print \$1 ;
+                         i++ ;
+                         if(i==4) i=0 }'
+-                    2>/dev/null
++                    2>/dev/null | gzip -1
+                 ; } ;
+-                fix_ids ${output.dir}/tempp1.fq 1 > ${output.dir}/${branch}_trim1.fastq ;
+-                fix_ids ${output.dir}/tempp2.fq 2 > ${output.dir}/${branch}_trim2.fastq ;
+-                rm ${output.dir}/tempp1.fq ${output.dir}/tempp2.fq ;
++                fix_ids ${output.dir}/tempp1.fq.gz 1 > ${output.dir}/${branch}_trim1.fastq.gz ;
++                rm ${output.dir}/tempp1.fq.gz ;
++                fix_ids ${output.dir}/tempp2.fq.gz 2 > ${output.dir}/${branch}_trim2.fastq.gz ;
++                rm ${output.dir}/tempp2.fq.gz ;
+ 
+                 $bowtie2 $mapParams --very-fast 
+                     --al-conc-gz ${output1.prefix.prefix}.gz
+-                    --un-conc ${output.dir}/temp_trans_unmap_reads.fastq
++                    --un-conc-gz ${output.dir}/temp_trans_unmap_reads.%.fastq.gz
+                     -p $threads -x $transFasta.prefix
+-                    -1 ${output.dir}/${branch}_trim1.fastq
+-                    -2 ${output.dir}/${branch}_trim2.fastq | cut -f 1,3 | $make_count_table $transTable $anno_prefix > $output5 ;
++                    -1 ${output.dir}/${branch}_trim1.fastq.gz
++                    -2 ${output.dir}/${branch}_trim2.fastq.gz | cut -f 1,3 | $make_count_table $transTable $anno_prefix > $output5 ;
+ 
+                 $bowtie2 $mapParams --very-fast
+                     --un-conc-gz ${output3.prefix.prefix}.gz
+                     -p $threads -x $maskedGenome
+-                    -1 ${output.dir}/temp_trans_unmap_reads.1.fastq
+-                    -2 ${output.dir}/temp_trans_unmap_reads.2.fastq
++                    -1 ${output.dir}/temp_trans_unmap_reads.1.fastq.gz
++                    -2 ${output.dir}/temp_trans_unmap_reads.2.fastq.gz
+                     -S /dev/null ;
+                 cat $output3 >> $output1 ;
+                 cat $output4 >> $output2 ;
+-                rm  ${output.dir}/temp_trans_unmap_reads.1.fastq
+-                    ${output.dir}/temp_trans_unmap_reads.2.fastq
+-                    ${output.dir}/${branch}_trim1.fastq
+-                    ${output.dir}/${branch}_trim2.fastq ;
++                rm  ${output.dir}/temp_trans_unmap_reads.1.fastq.gz
++                    ${output.dir}/temp_trans_unmap_reads.2.fastq.gz
++                    ${output.dir}/${branch}_trim1.fastq.gz
++                    ${output.dir}/${branch}_trim2.fastq.gz ;
+             ""","prepare_reads"
+         }
+     }
