@@ -1,0 +1,17 @@
+etapa	muestra	wall_s	user_s	sys_s	cpu_pct	rss_max_gb	disco_pico_gb	ruta
+arriba	SRR8615343	9873	636.18	50.80	6	8.50	NA	results/tablas_crudas/arriba/SRR8615343/arriba.time.txt
+arriba	SRR8615361	7199	546.11	46.27	8	8.59	NA	results/tablas_crudas/arriba/SRR8615361/arriba.time.txt
+arriba	SRR8615512	7458	613.92	50.53	8	9.15	NA	results/tablas_crudas/arriba/SRR8615512/arriba.time.txt
+arriba	SRR8615585	4975	398.11	36.79	8	6.82	NA	results/tablas_crudas/arriba/SRR8615585/arriba.time.txt
+arriba	SRR8615687	7028	613.35	51.62	9	9.04	NA	results/tablas_crudas/arriba/SRR8615687/arriba.time.txt
+arriba	SRR8615754	6322	544.80	45.49	9	8.20	NA	results/tablas_crudas/arriba/SRR8615754/arriba.time.txt
+arriba	SRR8616091	6338	540.43	43.29	9	7.88	NA	results/tablas_crudas/arriba/SRR8616091/arriba.time.txt
+arriba	SRR8616133	6505	548.04	44.59	9	8.64	NA	results/tablas_crudas/arriba/SRR8616133/arriba.time.txt
+arriba	SRR8616218	12701	1194.04	71.12	9	13.61	NA	results/tablas_crudas/arriba/SRR8616218/arriba.time.txt
+jaffa	SRR8615343	52507	116204.01	20608.05	260	17.91	28.83	results/tablas_crudas/jaffa/SRR8615343/jaffa.time.txt
+jaffa	SRR8615361	47324	105119.82	19285.94	262	20.58	25.06	results/tablas_crudas/jaffa/SRR8615361/jaffa.time.txt
+jaffa	SRR8615512	46910	109674.80	18821.49	273	14.52	25.16	results/tablas_crudas/jaffa/SRR8615512/jaffa.time.txt
+jaffa	SRR8615585	30896	73106.70	12583.56	277	19.60	16.32	results/tablas_crudas/jaffa/SRR8615585/jaffa.time.txt
+jaffa	SRR8615754	42575	102782.42	16590.47	280	20.85	22.05	results/tablas_crudas/jaffa/SRR8615754/jaffa.time.txt
+jaffa	SRR8616091	42507	98094.82	16477.11	269	17.67	21.76	results/tablas_crudas/jaffa/SRR8616091/jaffa.time.txt
+jaffa	SRR8616133	35593	85397.77	15583.07	283	14.78	21.77	results/tablas_crudas/jaffa/SRR8616133/jaffa.time.txt
