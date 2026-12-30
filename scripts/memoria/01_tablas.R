@@ -48,29 +48,21 @@ escribir(thp %>% mutate(Precisión = fmt(precision, 4), `F1-Score` = fmt(F1, 4))
          "tabla_umbral_THP1")
 write_tsv(thp, file.path(DIR_TABLAS, "umbral_THP1_numerico.tsv"))   # para la figura
 
-# --- Recursos: lee los *.time.txt (GNU time -v) de results/tablas_crudas
-leer_time <- function(f) {
-  l <- read_lines(f)
-  val <- function(p) { x <- str_subset(l, p); if (!length(x)) NA_character_ else str_trim(str_remove(x[1], "^.*?: ")) }
-  el <- val("Elapsed \\(wall"); pp <- as.numeric(str_split(el, ":")[[1]])
-  wall <- if (length(pp) == 3) pp[1] * 3600 + pp[2] * 60 + pp[3] else pp[1] * 60 + pp[2]
-  tibble(fichero = f, etapa = str_remove(basename(f), "\\.time\\.txt$"),
-         sample = str_extract(f, "SRR[0-9]+"), wall_s = wall,
-         cpu_s = as.numeric(val("User time")) + as.numeric(val("System time")),
-         cpu_pct = as.numeric(str_remove(val("Percent of CPU"), "%")),
-         rss_gb = as.numeric(val("Maximum resident")) / 1048576,
-         exit = as.integer(val("Exit status")))
-}
-tf <- list.files(DIR_CRUDAS, pattern = "\\.time\\.txt$", recursive = TRUE, full.names = TRUE)
-if (length(tf)) {
-  r <- map_dfr(tf, leer_time) %>% filter(is.na(exit) | exit == 0) %>%   # descarta ejecuciones fallidas
-    mutate(tool = case_when(etapa == "starfusion" ~ "STAR-Fusion", etapa %in% c("star", "arriba") ~ "Arriba",
-                            etapa %in% c("kallisto", "pizzly") ~ "Pizzly", etapa == "jaffa" ~ "JAFFA"))
-  rec <- r %>% filter(!is.na(tool)) %>% group_by(tool, sample) %>%    # etapas de una herramienta se suman (RAM: máximo)
-    summarise(wall_h = sum(wall_s) / 3600, cpu_h = sum(cpu_s) / 3600, rss_gb = max(rss_gb), .groups = "drop")
+# --- Recursos: results/recursos/resumen_recursos_final.tsv (flujo, muestra, wall_s, user_s, sys_s, cpu_pct, rss_max_gb, disco_pico_gb)
+# Arriba = STAR | Arriba (tiempo y RAM de STAR desde logs; sin CPU ni disco). Pizzly = kallisto + pizzly (solo THP-1).
+f_rec <- "results/recursos/resumen_recursos_final.tsv"
+if (file.exists(f_rec)) {
+  ENTORNO <- c("STAR-Fusion" = "Clúster HPC", "Arriba" = "Clúster HPC", "Pizzly" = "Local WSL2", "JAFFA" = "Clúster HPC")
+  rec <- read_tsv(f_rec, show_col_types = FALSE, na = c("NA", "")) %>%
+    mutate(tool = str_extract(flujo, "^(STAR-Fusion|Arriba|Pizzly|JAFFA)")) %>%
+    group_by(tool, sample = muestra) %>%
+    summarise(wall_h = sum(wall_s) / 3600, cpu_h = ifelse(all(is.na(user_s)), NA_real_, sum(user_s + sys_s) / 3600),
+              rss_gb = max(rss_max_gb), disco_gb = ifelse(all(is.na(disco_pico_gb)), NA_real_, max(disco_pico_gb)), .groups = "drop")
   escribir(rec, "recursos_por_muestra")
-  rm_ <- function(x, d = 1) sprintf("%s (%s–%s)", fmt(median(x), d), fmt(min(x), d), fmt(max(x), d))
-  escribir(rec %>% group_by(tool) %>% summarise(`Muestras medidas` = n(), `Tiempo de reloj, h` = rm_(wall_h),
-             `Tiempo de CPU, h` = rm_(cpu_h), `RAM pico, GB` = rm_(rss_gb), .groups = "drop") %>% rename(Herramienta = tool),
+  rm_ <- function(x, d = 1) if (all(is.na(x))) "no disponible" else
+    if (length(x) == 1) fmt(x, d) else sprintf("%s (%s–%s)", fmt(median(x, na.rm = TRUE), d), fmt(min(x, na.rm = TRUE), d), fmt(max(x, na.rm = TRUE), d))
+  escribir(rec %>% group_by(tool) %>% summarise(Entorno = ENTORNO[first(tool)], `Muestras medidas` = n(),
+             `Tiempo de reloj, h` = rm_(wall_h), `Tiempo de CPU, h` = rm_(cpu_h), `RAM pico, GB` = rm_(rss_gb),
+             `Disco pico, GB` = rm_(disco_gb), .groups = "drop") %>% rename(Herramienta = tool),
            "tabla_recursos")
-} else message("⚠ Sin *.time.txt todavía: tabla_recursos no generada (relanzar tras la medición).")
+} else message("⚠ Falta ", f_rec, ": tabla_recursos no generada.")

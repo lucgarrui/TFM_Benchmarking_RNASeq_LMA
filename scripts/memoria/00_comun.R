@@ -12,7 +12,7 @@ dir.create(DIR_TABLAS, showWarnings = FALSE, recursive = TRUE)
 dir.create(DIR_FIGS,   showWarnings = FALSE, recursive = TRUE)
 
 # Etiqueta de carpeta por herramienta (ajustar si se usan otras al recoger tablas)
-ETIQUETAS <- c("STAR-Fusion" = "starfusion_medido", "Arriba" = "arriba",
+ETIQUETAS <- c("STAR-Fusion" = "starfusion_original", "Arriba" = "arriba",
                "Pizzly" = "pizzly_medido", "JAFFA" = "jaffa")
 # Fichero de fusiones que prueba que la muestra SE EJECUTÓ con esa herramienta
 FICHERO_FUSIONES <- c("STAR-Fusion" = "star-fusion.fusion_predictions.tsv", "Arriba" = "fusions.tsv",
@@ -21,22 +21,26 @@ FICHERO_FUSIONES <- c("STAR-Fusion" = "star-fusion.fusion_predictions.tsv", "Arr
 HERRAMIENTAS <- names(ETIQUETAS)
 
 # ---- Panel y true set (Tabla del panel de la memoria) -----------------------------------
-panel <- tribble(
-  ~srr,          ~linea,      ~g1,      ~g2,
-  "SRR8616091", "THP-1",     "KMT2A",  "MLLT3",
-  "SRR8615687", "MV4-11",    "KMT2A",  "AFF1",
-  "SRR8616218", "EOL-1",     "FIP1L1", "PDGFRA",
-  "SRR8615343", "NB4",       "PML",    "RARA",
-  "SRR8615361", "Kasumi-1",  "RUNX1",  "RUNX1T1",
-  "SRR8615585", "ME-1",      "CBFB",   "MYH11",
-  "SRR8615512", "OCI-AML2",  "KMT2A",  "AFDN",
-  "SRR8615754", "U-937",     "PICALM", "MLLT10",
-  "SRR8616133", "HL-60",     NA,       NA          # control negativo
-) %>% mutate(driver = ifelse(is.na(g1), "—", paste0(g1, "::", g2)),
-             par = ifelse(is.na(g1), NA, map2_chr(g1, g2, ~paste(sort(c(.x, .y)), collapse = "|"))))
+par_genes <- function(g1, g2) map2_chr(g1, g2, ~paste(sort(c(.x, .y)), collapse = "|"))
+
+# El panel se lee de ficheros versionados (nada escrito a mano):
+#   mis_muestras_LMA.txt          -> SRR <tab> línea celular (9 muestras del panel)
+#   data/true_set_LMA_hgnc.tsv    -> true set (Tamura et al. 2026) con símbolos HGNC; se descartan las líneas fuera del panel
+FICHERO_MUESTRAS <- "mis_muestras_LMA.txt"
+FICHERO_TRUE_SET <- "data/true_set_LMA_hgnc.tsv"
+NOMBRE_LINEA <- c(THP1 = "THP-1", MV411 = "MV4-11", EOL1 = "EOL-1", KASUMI1 = "Kasumi-1", ME1 = "ME-1",
+                  OCIAML2 = "OCI-AML2", U937 = "U-937", HL60 = "HL-60")   # solo etiquetas de presentación; NB4 queda igual
+muestras <- read_tsv(FICHERO_MUESTRAS, col_names = c("srr", "cell_line"), show_col_types = FALSE)
+true_set <- read_tsv(FICHERO_TRUE_SET, na = c("NA", ""), show_col_types = FALSE)
+panel <- muestras %>%
+  left_join(true_set %>% select(cell_line, g1 = gene_5p_hgnc, g2 = gene_3p_hgnc), by = "cell_line") %>%
+  mutate(linea = ifelse(cell_line %in% names(NOMBRE_LINEA), NOMBRE_LINEA[cell_line], cell_line),
+         driver = ifelse(is.na(g1), "—", paste0(g1, "::", g2)),
+         par = ifelse(is.na(g1), NA_character_, map2_chr(g1, g2, ~paste(sort(c(.x, .y)), collapse = "|")))) %>%
+  select(srr, linea, g1, g2, driver, par)
+stopifnot(nrow(panel) == nrow(muestras), !anyDuplicated(panel$srr))   # una fila de true set por línea del panel
 drivers_par <- na.omit(panel$par)   # pares de driver del true set (sin orden 5'/3')
 
-par_genes <- function(g1, g2) map2_chr(g1, g2, ~paste(sort(c(.x, .y)), collapse = "|"))
 
 # ---- Lectura de llamadas -> formato común -------------------------------------------------
 # Columnas: sample, tool, gene1, gene2, par, support_total
@@ -75,11 +79,8 @@ cargar_llamadas <- function() {
   res <- expand_grid(tool = HERRAMIENTAS, srr = panel$srr)
   res$datos <- map2(res$tool, res$srr, leer_llamadas)
   estado <- res %>% transmute(tool, sample = srr, ejecutada = !map_lgl(datos, is.null))
-  llam <- bind_rows(compact(res$datos)) %>%
-    mutate(par = par_genes(gene1, gene2)) %>%
-    # una fila por par de genes y muestra: se conserva el mayor soporte
-    group_by(sample, tool, par, gene1, gene2) %>% slice_max(support_total, n = 1, with_ties = FALSE) %>% ungroup() %>%
-    group_by(sample, tool, par) %>% slice_max(support_total, n = 1, with_ties = FALSE) %>% ungroup()
+  # Una fila = una llamada de la tabla común (igual que results/<herramienta>_global.tsv): no se colapsa por par de genes
+  llam <- bind_rows(compact(res$datos)) %>% mutate(par = par_genes(gene1, gene2))
   list(llamadas = llam, estado = estado)
 }
 
@@ -93,7 +94,7 @@ metricas_muestra <- function(llam, estado, umbral = 0) {
       l <- llam %>% filter(tool == t, sample == s, support_total >= umbral)
       tp <- !is.na(pe) && pe %in% l$par
       tibble(llamadas = nrow(l), TP = as.integer(tp), FN = as.integer(!is.na(pe) && !tp),
-             FP_a = nrow(l) - as.integer(tp),
+             FP_a = nrow(l) - sum(l$par == pe, na.rm = TRUE),   # toda llamada distinta del driver esperado
              FP_b = sum(l$par %in% drivers_par & !(l$par %in% pe)),
              soporte_driver = if (tp) max(l$support_total[l$par == pe]) else NA_real_)
     })) %>% unnest(res)

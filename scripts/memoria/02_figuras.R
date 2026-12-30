@@ -68,7 +68,7 @@ if (requireNamespace("UpSetR", quietly = TRUE)) {
       if (ext == "png") png(f, width = 18, height = 11, units = "cm", res = 300) else pdf(f, width = 18/2.54, height = 11/2.54)
       print(UpSetR::upset(UpSetR::fromList(listas), nsets = length(listas), order.by = "freq",
                           mainbar.y.label = "Llamadas compartidas", sets.x.label = "Llamadas por herramienta",
-                          text.scale = 1.1, sets.bar.color = PAL[names(listas)]))
+                          text.scale = 1.1))
       dev.off()
     }
     message("✔ fig_upset (soporte ≥ ", SOPORTE_UPSET, ")")
@@ -79,7 +79,7 @@ if (requireNamespace("UpSetR", quietly = TRUE)) {
 f_rec <- file.path(DIR_TABLAS, "recursos_por_muestra.tsv")
 if (file.exists(f_rec)) {
   r <- read_tsv(f_rec, show_col_types = FALSE) %>%
-    pivot_longer(c(wall_h, rss_gb), names_to = "m", values_to = "v") %>%
+    pivot_longer(c(wall_h, rss_gb), names_to = "m", values_to = "v") %>% filter(!is.na(v)) %>%
     mutate(m = recode(m, wall_h = "Tiempo de reloj (h)", rss_gb = "RAM pico (GB)"), tool = factor(tool, HERRAMIENTAS))
   pF <- ggplot(r, aes(tool, v, colour = tool)) + geom_boxplot(outlier.shape = NA, width = .5) +
     geom_jitter(width = .12, size = 2) + facet_wrap(~m, scales = "free_y") + scale_y_log10() +
