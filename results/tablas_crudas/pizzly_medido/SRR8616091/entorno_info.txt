@@ -1,0 +1,7 @@
+fecha: 2026-12-30 16:17:20
+host: Equipoinfantil
+cpus: 16
+ram_total_gb: 11.7
+kernel: 6.18.58.1-microsoft-standard-WSL2
+hilos_solicitados: 4
+carga_inicial: 1.00 0.85 0.46

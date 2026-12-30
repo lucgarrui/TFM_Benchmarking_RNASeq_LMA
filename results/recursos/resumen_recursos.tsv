@@ -12,6 +12,10 @@ jaffa	SRR8615343	52507	116204.01	20608.05	260	17.91	28.83	results/tablas_crudas/
 jaffa	SRR8615361	47324	105119.82	19285.94	262	20.58	25.06	results/tablas_crudas/jaffa/SRR8615361/jaffa.time.txt
 jaffa	SRR8615512	46910	109674.80	18821.49	273	14.52	25.16	results/tablas_crudas/jaffa/SRR8615512/jaffa.time.txt
 jaffa	SRR8615585	30896	73106.70	12583.56	277	19.60	16.32	results/tablas_crudas/jaffa/SRR8615585/jaffa.time.txt
+jaffa	SRR8615687	47772	117222.75	19006.02	285	20.77	25.36	results/tablas_crudas/jaffa/SRR8615687/jaffa.time.txt
 jaffa	SRR8615754	42575	102782.42	16590.47	280	20.85	22.05	results/tablas_crudas/jaffa/SRR8615754/jaffa.time.txt
 jaffa	SRR8616091	42507	98094.82	16477.11	269	17.67	21.76	results/tablas_crudas/jaffa/SRR8616091/jaffa.time.txt
 jaffa	SRR8616133	35593	85397.77	15583.07	283	14.78	21.77	results/tablas_crudas/jaffa/SRR8616133/jaffa.time.txt
+jaffa	SRR8616218	88307	187618.59	32249.82	248	22.67	58.88	results/tablas_crudas/jaffa/SRR8616218/jaffa.time.txt
+kallisto	SRR8616091	369.38	1178.98	40.68	330	3.91	2.20	results/tablas_crudas/pizzly_medido/SRR8616091/kallisto.time.txt
+pizzly	SRR8616091	172.71	167.71	4.88	99	0.74	2.20	results/tablas_crudas/pizzly_medido/SRR8616091/pizzly.time.txt

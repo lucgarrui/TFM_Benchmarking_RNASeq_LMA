@@ -1,0 +1,1 @@
+Repetición de Pizzly en THP1 (30-dic-2026) para medir consumo, con índice Ensembl 87 reconstruido y 4 hilos. 1378 fusiones frente a 1302 originales; 1285 en común. Las métricas de detección usan la ejecución original.

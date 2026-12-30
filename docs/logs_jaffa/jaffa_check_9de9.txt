@@ -1,0 +1,15 @@
+MUESTRA  SRR         DONE FUS   HIGH  DRIVER                       TIEMPO    CPU    USER_h   RSS_GB   DISCO_GB FALTA
+THP1     SRR8616091  si   1749  28    KMT2A::MLLT3(HighConfidence) 11:48:27  269%   31.8     17.7     21.8    
+MV411    SRR8615687  si   1995  19    AFF1::KMT2A(HighConfidence)  13:16:12  285%   37.8     20.8     25.4    
+EOL1     SRR8616218  si   4216  27    NO                           24:31:47  248%   61.1     22.7     58.9    
+NB4      SRR8615343  si   2615  65    RARA::PML(HighConfidence)    14:35:07  260%   38.0     17.9     28.8    
+KASUMI1  SRR8615361  si   2496  30    RUNX1::RUNX1T1(HighConfidence) 13:08:44  262%   34.6     20.6     25.1    
+ME1      SRR8615585  si   2022  19    CBFB::MYH11(HighConfidence)  8:34:56   277%   23.8     19.6     16.3    
+OCIAML2  SRR8615512  si   2479  41    KMT2A::AFDN(HighConfidence)  13:01:50  273%   35.7     14.5     25.2    
+U937     SRR8615754  si   2797  48    MLLT10::PICALM(HighConfidence) 11:49:35  280%   33.2     20.9     22.1    
+HL60     SRR8616133  si   1047  22    control                      9:53:13   283%   28.1     14.8     21.8    
+
+Lecturas omitidas por el wrapper de blastn: 0
+0
+6.8M	results/jaffa
+Libre: 116G

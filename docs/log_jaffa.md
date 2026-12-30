@@ -17,9 +17,13 @@ JAFFA 2.5, modo *direct*, entorno `env_jaffa`, `blast_batch_size=100000`, BLAST+
 | MV4-11 | SRR8615687 | 23-dic 17:49 → 24-dic 01:21 (lote v3) | FALLO | v1 | Mismo segfault 139 de `blastn`, tras ≈ 7 h 32 min |
 | EOL-1 | SRR8616218 | 24-dic 01:21 → 11:50 (lote v3) | FALLO | v1 | Segfault 139 de `blastn` tras ≈ 10 h 29 min |
 | NB4 | SRR8615343 | 24-dic 11:50 → 25-dic 02:25 | OK | v2.1 (BLAST después de las 16:06) | ≈ 14 h 35 min según el log del lote |
-| Kasumi-1 | SRR8615361 | desde 25-dic 02:25 | en curso | v2.1 | |
-| ME-1, OCI-AML2, U-937, HL-60 | | pendientes | | v2.1 | |
-| MV4-11, EOL-1 | | a repetir al final del lote con v2.1 | | v2.1 | |
+| Kasumi-1 | SRR8615361 | 25-dic 02:25 → 15:34 (lote v3) | OK | v2.1 | 13 h 09 min |
+| ME-1 | SRR8615585 | 25-dic 15:34 → 26-dic 00:09 (lote v3) | OK | v2.1 | 8 h 35 min |
+| OCI-AML2 | SRR8615512 | 26-dic 00:09 → 13:11 (lote v3) | OK | v2.1 | 13 h 02 min |
+| U-937 | SRR8615754 | 26-dic 13:11 → 27-dic 01:01 (lote v3) | OK | v2.1 | 11 h 50 min |
+| HL-60 | SRR8616133 | 27-dic 01:01 → 10:54 (lote v3) | OK | v2.1 | 9 h 53 min |
+| MV4-11 | SRR8615687 | 28-dic 07:32 → 20:48 (repetición) | OK | v2.1 | 13 h 16 min |
+| EOL-1 | SRR8616218 | 28-dic 20:48 → 29-dic 21:20 (repetición) | OK | v2.1 | 24 h 32 min |
 
 Lotes: `docs/logs_jaffa/lote_jaffa_v2.txt` (desde 22-dic 07:40) y `lote_jaffa_v3.txt` (relanzado el 23-dic 17:49 con `_JAVA_OPTIONS` de 20 GB).
 
@@ -27,10 +31,15 @@ Hipótesis sobre los segfaults de la v1 (sin confirmar): el límite de memoria v
 
 Observación: al revisar el 24-dic había un proceso `dedupe.sh`/`jgi.Dedupe` huérfano de EOL-1 (PID 194725/194741, > 1 día) del lote v2 interrumpido; no consumía CPU pero retenía ≈ 9 GB de RAM.
 
-## Registro del *wrapper* v2.1 hasta el 25-dic
+## Registro del *wrapper* v2.1 (revisión del 25-dic)
 `~/TFM_scripts/logs/blastn_wrapper.log`: 878 líneas; **0 lecturas omitidas, 0 reintentos por señal, 0 errores**, directorio `blast_fallos/` vacío. Es decir, en NB4 la v2.1 solo limpió registros vacíos de la consulta y no alteró los tiempos por reintentos.
 
+## Resultado final (30-dic)
+9/9 muestras completadas (`Exit status: 0`), 0 lecturas omitidas por el wrapper. Tabla de comprobación: `docs/logs_jaffa/jaffa_check_9de9.txt`.
+
+Driver detectado en 7 de 8 muestras con fusión (comparando los genes sin orden). No se detecta *FIP1L1::PDGFRA* en EOL-1. HL-60 es el control sin fusión driver.
+
 ## Consecuencias para la comparación
-- Los tiempos de THP1 (v1) y del resto (v2.1) no son estrictamente homogéneos; los reintentos no han intervenido por ahora. Opción: repetir THP1 con v2.1 al final del lote.
+- Los tiempos de THP1 (v1) y del resto (v2.1) no son estrictamente homogéneos; THP1 no se repitió con v2.1.
 - Los intentos fallidos no entran en la tabla de recursos: solo cuentan las ejecuciones completas (`.done`).
 - El mensaje "Sequence contains no data" aparece en los logs de THP1 (83) y EOL1 (8), no en el resto con v2.1 (la v2.1 limpia esos registros antes de llamar a blastn, que ya los ignoraba).
