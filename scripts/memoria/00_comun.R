@@ -49,29 +49,30 @@ leer_llamadas <- function(tool, srr) {
        else file.path(DIR_CRUDAS, ETIQUETAS[[tool]], srr, FICHERO_FUSIONES[[tool]])
   if (!file.exists(f)) return(NULL)                     # sin ejecutar
   vacio <- tibble(sample = character(), tool = character(), gene1 = character(),
-                  gene2 = character(), par = character(), support_total = numeric())
+                  gene2 = character(), par = character(), pares = numeric(), lecturas = numeric(), support_total = numeric())
   if (tool == "STAR-Fusion") {
     x <- read_tsv(f, show_col_types = FALSE, comment = "")
     if (nrow(x) == 0) return(vacio)
     g <- str_split_fixed(x[[1]], "--", 2)
-    tibble(sample = srr, tool = tool, gene1 = g[, 1], gene2 = g[, 2],
-           support_total = x$JunctionReadCount + x$SpanningFragCount)
+    tibble(sample = srr, tool = tool, gene1 = g[, 1], gene2 = g[, 2], pares = x$SpanningFragCount,
+           lecturas = x$JunctionReadCount, support_total = x$JunctionReadCount + x$SpanningFragCount)
   } else if (tool == "Arriba") {
     x <- read_tsv(f, show_col_types = FALSE, comment = "")
     names(x) <- str_remove(names(x), "^#")
     if (nrow(x) == 0) return(vacio)
-    tibble(sample = srr, tool = tool, gene1 = x$gene1, gene2 = x$gene2,
-           support_total = x$split_reads1 + x$split_reads2 + x$discordant_mates)
+    tibble(sample = srr, tool = tool, gene1 = x$gene1, gene2 = x$gene2, pares = x$discordant_mates,
+           lecturas = x$split_reads1 + x$split_reads2, support_total = x$split_reads1 + x$split_reads2 + x$discordant_mates)
   } else if (tool == "JAFFA") {
     x <- read_csv(f, show_col_types = FALSE)
     if (nrow(x) == 0) return(vacio)
     g <- str_split_fixed(x$`fusion genes`, "::", 2)
-    tibble(sample = srr, tool = tool, gene1 = g[, 1], gene2 = g[, 2],
-           support_total = x$`spanning pairs` + x$`spanning reads`)
+    tibble(sample = srr, tool = tool, gene1 = g[, 1], gene2 = g[, 2], pares = x$`spanning pairs`,
+           lecturas = x$`spanning reads`, support_total = x$`spanning pairs` + x$`spanning reads`)
   } else {  # Pizzly: TSV común de parse_pizzly.R (results/pizzly_parsed/<SRR>_pizzly.tsv)
     x <- read_tsv(f, show_col_types = FALSE)
     if (nrow(x) == 0) return(vacio)
-    tibble(sample = srr, tool = tool, gene1 = x$gene1, gene2 = x$gene2, support_total = x$support_total)
+    tibble(sample = srr, tool = tool, gene1 = x$gene1, gene2 = x$gene2, pares = x$spanning_pairs,
+           lecturas = x$spanning_reads, support_total = x$support_total)
   }
 }
 
@@ -96,7 +97,9 @@ metricas_muestra <- function(llam, estado, umbral = 0) {
       tibble(llamadas = nrow(l), TP = as.integer(tp), FN = as.integer(!is.na(pe) && !tp),
              FP_a = nrow(l) - sum(l$par == pe, na.rm = TRUE),   # toda llamada distinta del driver esperado
              FP_b = sum(l$par %in% drivers_par & !(l$par %in% pe)),
-             soporte_driver = if (tp) max(l$support_total[l$par == pe]) else NA_real_)
+             soporte_driver = if (tp) max(l$support_total[l$par == pe]) else NA_real_,
+             soporte_txt = if (tp) { w <- l[l$par == pe, ][which.max(l$support_total[l$par == pe]), ]
+               paste(fmt_int(w$pares), fmt_int(w$lecturas), fmt_int(w$support_total), sep = " / ") } else "—")
     })) %>% unnest(res)
 }
 
@@ -110,7 +113,7 @@ metricas_agregadas <- function(m, fp = "FP_a") {
 }
 
 # Formato español (coma decimal, punto de miles) para pegar en Word
-fmt <- function(x, d = 3) ifelse(is.na(x), "—", format(round(x, d), nsmall = d, decimal.mark = ",", big.mark = "."))
+fmt <- function(x, d = 3) ifelse(is.na(x), "—", format(round(x, d), nsmall = d, decimal.mark = ",", big.mark = ".", trim = TRUE))
 fmt_int <- function(x) ifelse(is.na(x), "—", format(x, big.mark = ".", decimal.mark = ",", trim = TRUE))
 
 # ---- Tema y paleta (Okabe-Ito, apta para daltonismo) -----------------------------------------

@@ -75,15 +75,17 @@ if (requireNamespace("UpSetR", quietly = TRUE)) {
   }
 } else message("⚠ Instala UpSetR para la figura de concordancia: install.packages('UpSetR')")
 
-# --- Fig. F: recursos (reloj y RAM por herramienta) ---------------------------------------------------
+# --- Fig. F: recursos en THP-1 (única muestra medida en las cuatro herramientas) ---------------------------------------
 f_rec <- file.path(DIR_TABLAS, "recursos_por_muestra.tsv")
 if (file.exists(f_rec)) {
-  r <- read_tsv(f_rec, show_col_types = FALSE) %>%
-    pivot_longer(c(wall_h, rss_gb), names_to = "m", values_to = "v") %>% filter(!is.na(v)) %>%
-    mutate(m = recode(m, wall_h = "Tiempo de reloj (h)", rss_gb = "RAM pico (GB)"), tool = factor(tool, HERRAMIENTAS))
-  pF <- ggplot(r, aes(tool, v, colour = tool)) + geom_boxplot(outlier.shape = NA, width = .5) +
-    geom_jitter(width = .12, size = 2) + facet_wrap(~m, scales = "free_y") + scale_y_log10() +
-    scale_colour_manual(values = PAL, guide = "none") + labs(x = NULL, y = "Escala log") + tema_tfm
-  guardar(pF, "fig_recursos", 16, 8)
+  r <- read_tsv(f_rec, show_col_types = FALSE) %>% filter(sample == "SRR8616091") %>%
+    transmute(tool, `Reloj (h)` = wall_h, `CPU (h)` = cpu_h, `RAM pico (GiB)` = rss_gb, `Disco pico (GiB)` = disco_gb) %>%
+    pivot_longer(-tool, names_to = "m", values_to = "v") %>% filter(!is.na(v)) %>%
+    mutate(tool = factor(tool, HERRAMIENTAS), m = factor(m, c("Reloj (h)", "CPU (h)", "RAM pico (GiB)", "Disco pico (GiB)")))
+  pF <- ggplot(r, aes(tool, v, fill = tool)) + geom_col(width = .7) + geom_text(aes(label = fmt(v, 1)), vjust = -.4, size = 3) +
+    facet_wrap(~m, scales = "free_y", nrow = 1) + scale_fill_manual(values = PAL, guide = "none") +
+    scale_y_continuous(expand = expansion(mult = c(0, .15))) + labs(x = NULL, y = NULL) + tema_tfm +
+    theme(axis.text.x = element_text(angle = 35, hjust = 1))
+  guardar(pF, "fig_recursos", 18, 8)
 }
 message("Figuras en ", DIR_FIGS)

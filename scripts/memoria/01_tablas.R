@@ -16,13 +16,13 @@ escribir(m, "metricas_por_muestra")
 # --- Tablas por herramienta: llamadas totales, driver detectada, soporte (Tablas STAR-Fusion/Pizzly/Arriba/JAFFA)
 for (t in HERRAMIENTAS) {
   tb <- panel %>% select(sample = srr, Línea = linea, `Fusión driver esperada` = driver) %>%
-    left_join(m %>% filter(tool == t) %>% select(sample, llamadas, TP, FN, soporte_driver), by = "sample") %>%
+    left_join(m %>% filter(tool == t) %>% select(sample, llamadas, TP, FN, soporte_driver, soporte_txt), by = "sample") %>%
     mutate(`Llamadas totales` = ifelse(is.na(llamadas), "[SIN EJECUTAR]", fmt_int(llamadas)),
            `Driver detectada` = case_when(is.na(llamadas) ~ "[SIN EJECUTAR]",
                                           `Fusión driver esperada` == "—" ~ ifelse(llamadas >= 0, "0 driver (control)", ""),
                                           TP == 1 ~ "Sí", TRUE ~ "No (FN)"),
-           `Soporte driver` = ifelse(is.na(soporte_driver), "—", fmt_int(soporte_driver))) %>%
-    select(Línea, `Fusión driver esperada`, `Llamadas totales`, `Driver detectada`, `Soporte driver`)
+           `Soporte driver (pares / lecturas / total)` = ifelse(is.na(soporte_driver), "—", soporte_txt)) %>%
+    select(Línea, `Fusión driver esperada`, `Llamadas totales`, `Driver detectada`, `Soporte driver (pares / lecturas / total)`)
   escribir(tb, paste0("tabla_", str_replace_all(tolower(t), "-", "")))
 }
 
@@ -48,8 +48,10 @@ escribir(thp %>% mutate(Precisión = fmt(precision, 4), `F1-Score` = fmt(F1, 4))
          "tabla_umbral_THP1")
 write_tsv(thp, file.path(DIR_TABLAS, "umbral_THP1_numerico.tsv"))   # para la figura
 
-# --- Recursos: results/recursos/resumen_recursos_final.tsv (flujo, muestra, wall_s, user_s, sys_s, cpu_pct, rss_max_gb, disco_pico_gb)
-# Arriba = STAR | Arriba (tiempo y RAM de STAR desde logs; sin CPU ni disco). Pizzly = kallisto + pizzly (solo THP-1).
+# --- Recursos: results/recursos/resumen_recursos_final.tsv (una fila por flujo y muestra; ver docs/log_medicion.md)
+# Columnas: flujo, muestra, wall_s, user_s, sys_s, cpu_pct, rss_max_gb (GiB), disco_pico_gb (GiB), medicion (completa/parcial), nota.
+# THP-1 (SRR8616091) es la única muestra con medición completa en las cuatro herramientas; JAFFA está completa en las 9.
+# Arriba = STAR | Arriba (RAM = suma de los máximos, cota superior). STAR-Fusion = dos tramos (reloj sin el intervalo entre ellos).
 f_rec <- "results/recursos/resumen_recursos_final.tsv"
 if (file.exists(f_rec)) {
   ENTORNO <- c("STAR-Fusion" = "Clúster HPC", "Arriba" = "Clúster HPC", "Pizzly" = "Local WSL2", "JAFFA" = "Clúster HPC")
@@ -57,12 +59,16 @@ if (file.exists(f_rec)) {
     mutate(tool = str_extract(flujo, "^(STAR-Fusion|Arriba|Pizzly|JAFFA)")) %>%
     group_by(tool, sample = muestra) %>%
     summarise(wall_h = sum(wall_s) / 3600, cpu_h = ifelse(all(is.na(user_s)), NA_real_, sum(user_s + sys_s) / 3600),
-              rss_gb = max(rss_max_gb), disco_gb = ifelse(all(is.na(disco_pico_gb)), NA_real_, max(disco_pico_gb)), .groups = "drop")
+              cpu_pct = first(cpu_pct), rss_gb = max(rss_max_gb), disco_gb = ifelse(all(is.na(disco_pico_gb)), NA_real_, max(disco_pico_gb)),
+              medicion = first(medicion), .groups = "drop")
   escribir(rec, "recursos_por_muestra")
-  rm_ <- function(x, d = 1) if (all(is.na(x))) "no disponible" else
-    if (length(x) == 1) fmt(x, d) else sprintf("%s (%s–%s)", fmt(median(x, na.rm = TRUE), d), fmt(min(x, na.rm = TRUE), d), fmt(max(x, na.rm = TRUE), d))
-  escribir(rec %>% group_by(tool) %>% summarise(Entorno = ENTORNO[first(tool)], `Muestras medidas` = n(),
-             `Tiempo de reloj, h` = rm_(wall_h), `Tiempo de CPU, h` = rm_(cpu_h), `RAM pico, GB` = rm_(rss_gb),
-             `Disco pico, GB` = rm_(disco_gb), .groups = "drop") %>% rename(Herramienta = tool),
+  thp <- rec %>% filter(sample == "SRR8616091") %>% mutate(tool = factor(tool, HERRAMIENTAS)) %>% arrange(tool)
+  escribir(thp %>% transmute(Herramienta = tool, Entorno = ENTORNO[as.character(tool)], `Reloj (h)` = fmt(wall_h, 2), `CPU (h)` = fmt(cpu_h, 2),
+                             `CPU (%)` = fmt_int(cpu_pct), `RAM pico (GiB)` = fmt(rss_gb, 1), `Disco pico (GiB)` = fmt(disco_gb, 1)), "tabla_recursos_THP1")
+  rm_ <- function(x, d = 1) { x <- x[!is.na(x)]; if (!length(x)) "—" else if (length(x) == 1) fmt(x, d) else sprintf("%s (%s–%s)", fmt(median(x), d), fmt(min(x), d), fmt(max(x), d)) }
+  escribir(rec %>% group_by(tool) %>% filter(n() > 1) %>%
+             summarise(`Muestras (completas)` = paste0(n(), " (", sum(medicion == "completa"), ")"),
+                       `Reloj (h)` = rm_(wall_h), `CPU (h), solo completas` = rm_(cpu_h), `RAM pico (GiB)` = rm_(rss_gb),
+                       `Disco pico (GiB), solo completas` = rm_(disco_gb), .groups = "drop") %>% rename(Herramienta = tool),
            "tabla_recursos")
 } else message("⚠ Falta ", f_rec, ": tabla_recursos no generada.")

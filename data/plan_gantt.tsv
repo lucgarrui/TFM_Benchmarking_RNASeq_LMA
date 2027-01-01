@@ -1,0 +1,15 @@
+tarea	fase	etiqueta	inicio	fin
+T1.1	Fase 1	T1.1: Descarga y QC de FASTQ de LMA (SRA)	2026-09-23	2026-10-15
+T1.2	Fase 1	T1.2: Curación del true set driver (Tamura 2026)	2026-10-08	2026-10-25
+T1.3	Fase 1	T1.3: Normalización HGNC con R/Bioconductor	2026-10-16	2026-11-04
+T2.1	Fase 2	T2.1: Entornos de ejecución (Conda, contenedores)	2026-10-20	2026-11-10
+T2.2	Fase 2	T2.2: Genomas de referencia GRCh38 e índices	2026-11-01	2026-11-20
+T2.3	Fase 2	T2.3: Script orquestador y monitor CPU/RAM	2026-11-09	2026-11-30
+T3.1	Fase 3	T3.1: Ejecución de 4 herramientas en 9 muestras	2026-11-14	2026-11-28
+T3.2	Fase 3	T3.2: Armonización de salidas a TSV	2026-11-20	2026-12-02
+T4.1	Fase 4	T4.1: Cruce con Tamura 2026 (TP, FP, FN)	2026-11-25	2026-12-10
+T4.2	Fase 4	T4.2: Métricas (sensibilidad, precisión, F1)	2026-12-01	2026-12-20
+T4.3	Fase 4	T4.3: Concordancia (UpSet) y consumo de recursos	2026-12-10	2026-12-30
+T5.1	Fase 5	T5.1: Redacción de la memoria (PEC 4)	2026-12-05	2027-01-07
+T5.2	Fase 5	T5.2: Repositorio de GitHub documentado	2026-12-20	2027-01-07
+T5.3	Fase 5	T5.3: Diapositivas y vídeo (PEC 5)	2027-01-02	2027-01-13
