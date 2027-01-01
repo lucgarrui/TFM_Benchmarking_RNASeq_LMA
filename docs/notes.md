@@ -102,7 +102,7 @@
 ### 4.2. Validación en muestra control (THP1)
 - **Arriba**: 100% sensibilidad, 1.06% precisión (*KMT2A::MLLT3* detectada).
 - **Pizzly**: 100% sensibilidad, 0.08% precisión (*KMT2A::MLLT3* detectada).
-- **STAR-Fusion**: *KMT2A::MLLT3* detectada con 81 *junction reads* y 33 *spanning fragments*. Anotada como `YES_LDAS`.
+- **STAR-Fusion**: *KMT2A::MLLT3* detectada con 77 *junction reads* y 33 *spanning fragments*. Anotada como `YES_LDAS`.
 - **JAFFA** (2.5, modo *direct*, clúster): *KMT2A::MLLT3* detectada con confianza alta (48 pares y 17 lecturas que cruzan la unión). El resultado de la ejecución local previa (0 % de sensibilidad, 25 llamadas de baja confianza) se descarta; prevalece la ejecución en el clúster.
 
 ---
