@@ -1,9 +1,11 @@
 parametro	valor	unidad	fuente
-P_core	10.8	W por núcleo	Lannelongue et al. 2021 (Adv Sci 8:2100707, doi:10.1002/advs.202100707): potencia por núcleo de un Core-i5 usada como ejemplo. SUPUESTO: no consta el modelo de CPU de los equipos (entorno_info.txt no lo registra). [VERIFICAR con lscpu y sustituir por TDP/nº de núcleos]
+P_core_cluster	10.8	W por núcleo	SUPUESTO: el clúster devuelve «Common KVM processor» (4 vCPU; modelo físico desconocido). Se usa la potencia por núcleo de un Core-i5 que Lannelongue et al. 2021 (Adv Sci 8:2100707) usan como ejemplo [VERIFICAR con la UOC el procesador físico]
+P_core_local	2.333	W por núcleo	Intel Core i5-1240P (lscpu del equipo local): Processor Base Power 28 W / 12 núcleos físicos (ficha de Intel, https://www.intel.com/content/www/us/en/products/sku/132221/intel-core-i51240p-processor-12m-cache-up-to-4-40-ghz/specifications.html; potencia máxima de turbo 64 W). El TDP puede infravalorar el consumo real (Lannelongue et al. 2021)
 P_mem	0.3725	W por GB	Lannelongue et al. 2021 (medido experimentalmente)
 PUE_cluster	1.67	adimensional	Lannelongue et al. 2021: media mundial de centros de datos en 2019. SUPUESTO: no consta el PUE del clúster
 PUE_local	1.0	adimensional	Lannelongue et al. 2021: se usa 1 en equipos personales por falta de información (no indica eficiencia)
-CI	475	g CO2e por kWh	Lannelongue et al. 2021: media mundial. SUPUESTO: sustituir por la intensidad de carbono del país y año de los equipos [VERIFICAR]
+CI	132.1	g CO2e por kWh	Electricity Maps, «Electricity Grid in Review 2025: Spain» (media anual de 2025, https://www.electricitymaps.com/grid-in-review-2025/spain). SUPUESTO: se asume que clúster y equipo local están en España (el clúster es de la UOC) [VERIFICAR ubicación]
+CI_mundial	475	g CO2e por kWh	Lannelongue et al. 2021 (media mundial; escenario de sensibilidad)
 RAM_nodo_cluster	61.3	GB	results/tablas_crudas/*/entorno_info.txt (ram_total_gb)
 RAM_local	11.7	GB	results/tablas_crudas/pizzly_medido/SRR8616091/entorno_info.txt (ram_total_gb)
 coche_europeo	175	g CO2e por km	Lannelongue et al. 2021 (coche europeo medio)

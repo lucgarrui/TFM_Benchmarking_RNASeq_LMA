@@ -18,21 +18,23 @@ ratio_cpu <- rec %>% filter(tool == "Arriba", !is.na(cpu_h)) %>% summarise(r = c
 rec <- rec %>% mutate(
   origen = case_when(!is.na(cpu_h) ~ "medido", tool == "Arriba" ~ "CPU estimada", TRUE ~ "sin datos"),
   cpu_h_uso = ifelse(is.na(cpu_h) & tool == "Arriba", wall_h * ratio_cpu, cpu_h),
-  E_cpu = cpu_h_uso * par["P_core"] / 1000 * PUE,
+  P_core = ifelse(local, par["P_core_local"], par["P_core_cluster"]),
+  E_cpu = cpu_h_uso * P_core / 1000 * PUE,
   E_mem = wall_h * rss_gb * par["P_mem"] / 1000 * PUE,
   E_mem_nodo = wall_h * RAM_disp * par["P_mem"] / 1000 * PUE,
-  E_kWh = E_cpu + E_mem, gCO2e = E_kWh * par["CI"], gCO2e_nodo = (E_cpu + E_mem_nodo) * par["CI"])
+  E_kWh = E_cpu + E_mem, gCO2e = E_kWh * par["CI"], gCO2e_nodo = (E_cpu + E_mem_nodo) * par["CI"], gCO2e_mundial = E_kWh * par["CI_mundial"])
+gfmt <- function(x) ifelse(x < 1, "<1", fmt(x, 0))
 thp1 <- rec %>% filter(sample == "SRR8616091") %>%
   transmute(Herramienta = tool, `Energía CPU (kWh)` = fmt(E_cpu, 3), `Energía memoria (kWh)` = fmt(E_mem, 3),
-            `Energía total (kWh)` = fmt(E_kWh, 3), `gCO2e (memoria = RSS)` = fmt(gCO2e, 0),
-            `gCO2e (memoria = RAM del nodo)` = fmt(gCO2e_nodo, 0), `Coche (km)` = fmt(gCO2e / par["coche_europeo"], 1))
+            `Energía total (kWh)` = fmt(E_kWh, 3), `gCO2e (memoria = RSS)` = gfmt(gCO2e),
+            `gCO2e (memoria = RAM del nodo)` = gfmt(gCO2e_nodo), `gCO2e (CI mundial)` = gfmt(gCO2e_mundial))
 escribir(thp1, "tabla_huella_THP1")
 panel <- rec %>% group_by(tool) %>% summarise(
   `Muestras con datos` = sum(origen != "sin datos"),
   `de ellas, CPU medida` = sum(origen == "medido"),
   `Energía total (kWh)` = ifelse(all(origen == "sin datos"), NA_real_, sum(E_kWh, na.rm = TRUE)),
   `gCO2e total` = ifelse(all(origen == "sin datos"), NA_real_, sum(gCO2e, na.rm = TRUE)), .groups = "drop") %>%
-  mutate(across(c(`Energía total (kWh)`, `gCO2e total`), ~ fmt(.x, ifelse(cur_column() == "gCO2e total", 0, 1))),
+  mutate(`Energía total (kWh)` = fmt(`Energía total (kWh)`, 2), `gCO2e total` = gfmt(`gCO2e total`),
          Nota = case_when(tool == "JAFFA" ~ "Medido en las 9 muestras",
                           tool == "Arriba" ~ "THP-1 medida; las otras 8 con CPU estimada a partir de THP-1",
                           TRUE ~ "Solo THP-1 medida; sin datos de las otras 8")) %>% rename(Herramienta = tool)
