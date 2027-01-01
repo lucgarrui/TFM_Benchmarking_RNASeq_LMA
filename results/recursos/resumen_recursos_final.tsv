@@ -1,21 +1,21 @@
-flujo	muestra	wall_s	user_s	sys_s	cpu_pct	rss_max_gb	disco_pico_gb	nota
-Arriba (STAR | Arriba)	SRR8615343	9873	NA	NA	NA	30.52	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8615361	7199	NA	NA	NA	30.52	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8615512	7458	NA	NA	NA	30.53	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8615585	4975	NA	NA	NA	30.51	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8615687	7028	NA	NA	NA	30.52	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8615754	6322	NA	NA	NA	30.53	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8616091	6338	NA	NA	NA	30.52	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8616133	6505	NA	NA	NA	30.58	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-Arriba (STAR | Arriba)	SRR8616218	12701	NA	NA	NA	30.57	NA	CPU y disco de STAR no disponibles (time -v perdido); tiempo y RAM desde logs
-JAFFA (direct)	SRR8615343	52507	116204.01	20608.05	260	17.91	28.83	
-JAFFA (direct)	SRR8615361	47324	105119.82	19285.94	262	20.58	25.06	
-JAFFA (direct)	SRR8615512	46910	109674.8	18821.49	273	14.52	25.16	
-JAFFA (direct)	SRR8615585	30896	73106.7	12583.56	277	19.6	16.32	
-JAFFA (direct)	SRR8615687	47772	117222.75	19006.02	285	20.77	25.36	
-JAFFA (direct)	SRR8615754	42575	102782.42	16590.47	280	20.85	22.05	
-JAFFA (direct)	SRR8616091	42507	98094.82	16477.11	269	17.67	21.76	
-JAFFA (direct)	SRR8616133	35593	85397.77	15583.07	283	14.78	21.77	
-JAFFA (direct)	SRR8616218	88307	187618.59	32249.82	248	22.67	58.88	
-Pizzly: kallisto	SRR8616091	369.38	1178.98	40.68	330	3.91	2.2	
-Pizzly: pizzly	SRR8616091	172.71	167.71	4.88	99	0.74	2.2	
+flujo	muestra	wall_s	user_s	sys_s	cpu_pct	rss_max_gb	disco_pico_gb	medicion	nota
+Arriba (STAR | Arriba)	SRR8615343	9873	NA	NA	NA	39.019999999999996	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8615361	7199	NA	NA	NA	39.11	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8615512	7458	NA	NA	NA	39.68	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8615585	4975	NA	NA	NA	37.33	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8615687	7028	NA	NA	NA	39.56	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8615754	6322	NA	NA	NA	38.730000000000004	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8616091	6460	23071.08	141.3	359	38.4	0.67	completa	RAM = suma de los máximos de STAR y Arriba (cota superior de la RAM simultánea)
+Arriba (STAR | Arriba)	SRR8616133	6505	NA	NA	NA	39.22	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+Arriba (STAR | Arriba)	SRR8616218	12701	NA	NA	NA	44.18	NA	parcial	Tiempo y RAM (suma de los máximos de STAR y Arriba) desde logs; CPU y disco no disponibles
+JAFFA (direct)	SRR8615343	52507	116204.01	20608.05	260	17.91	28.83	completa	
+JAFFA (direct)	SRR8615361	47324	105119.82	19285.94	262	20.58	25.06	completa	
+JAFFA (direct)	SRR8615512	46910	109674.8	18821.49	273	14.52	25.16	completa	
+JAFFA (direct)	SRR8615585	30896	73106.7	12583.56	277	19.6	16.32	completa	
+JAFFA (direct)	SRR8615687	47772	117222.75	19006.02	285	20.77	25.36	completa	
+JAFFA (direct)	SRR8615754	42575	102782.42	16590.47	280	20.85	22.05	completa	
+JAFFA (direct)	SRR8616091	42507	98094.82	16477.11	269	17.67	21.76	completa	
+JAFFA (direct)	SRR8616133	35593	85397.77	15583.07	283	14.78	21.77	completa	
+JAFFA (direct)	SRR8616218	88307	187618.59	32249.82	248	22.67	58.88	completa	
+Pizzly (kallisto + pizzly)	SRR8616091	542.09	1346.69	45.56	257	3.91	2.2	completa	kallisto y pizzly en secuencia; local (WSL2)
+STAR-Fusion	SRR8616091	16772.77	51273.54	166.38	307	37.71	15.47	completa	Ejecución en dos partes (parte 1 falló por librería CTAT incompleta; parte 2 reanudada desde checkpoints); reloj sin el tiempo entre partes

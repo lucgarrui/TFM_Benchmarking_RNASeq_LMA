@@ -1,0 +1,7 @@
+fecha: 2026-12-30 16:59:43
+host: TFM-UOCLABS2077
+cpus: 4
+ram_total_gb: 61.3
+kernel: 6.8.0-151-generic
+hilos_solicitados: 4
+carga_inicial: 0.88 3.34 5.97

@@ -1,0 +1,23 @@
+	Command being timed: "/home/tfmbioinf/miniforge3/envs/starfusion/bin/STAR --runThreadN 8 --genomeDir /home/tfmbioinf/TFM_scripts/refs/ctat_genome_lib_build_dir/ref_genome.fa.star.idx --genomeLoad NoSharedMemory --readFilesIn /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_1.fastq.gz /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_2.fastq.gz --readFilesCommand zcat --outFileNamePrefix /home/tfmbioinf/TFM_scripts/results/medicion/arriba/SRR8616091/star/ --outStd BAM_Unsorted --outSAMtype BAM Unsorted --outSAMunmapped Within --outBAMcompression 0 --outFilterMultimapNmax 50 --peOverlapNbasesMin 10 --alignSplicedMateMapLminOverLmate 0.5 --alignSJstitchMismatchNmax 5 -1 5 5 --chimSegmentMin 10 --chimOutType WithinBAM HardClip --chimJunctionOverhangMin 10 --chimScoreDropMax 30 --chimScoreJunctionNonGTAG 0 --chimScoreSeparation 1 --chimSegmentReadGapMax 3 --chimMultimapNmax 50"
+	User time (seconds): 22495.09
+	System time (seconds): 95.96
+	Percent of CPU this job got: 365%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:43:03
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 31998292
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 5
+	Minor (reclaiming a frame) page faults: 8030182
+	Voluntary context switches: 1296294
+	Involuntary context switches: 7534189
+	Swaps: 0
+	File system inputs: 60425488
+	File system outputs: 40272
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

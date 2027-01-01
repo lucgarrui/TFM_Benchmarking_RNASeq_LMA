@@ -1,0 +1,24 @@
+Command exited with non-zero status 2
+	Command being timed: "STAR-Fusion --genome_lib_dir /home/tfmbioinf/TFM_scripts/refs/ctat_genome_lib_build_dir --left_fq /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_1.fastq.gz --right_fq /home/tfmbioinf/TFM_scripts/fastq_data/SRR8616091_2.fastq.gz --output_dir /home/tfmbioinf/TFM_scripts/results/medicion/starfusion/SRR8616091_starfusion --CPU 4"
+	User time (seconds): 51142.72
+	System time (seconds): 153.65
+	Percent of CPU this job got: 308%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:37:05
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 39545448
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 40
+	Minor (reclaiming a frame) page faults: 11403997
+	Voluntary context switches: 1479540
+	Involuntary context switches: 313891
+	Swaps: 0
+	File system inputs: 60330088
+	File system outputs: 30351576
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 2
